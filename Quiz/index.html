@@ -1,0 +1,1022 @@
+<!-- 
+  ESERCIZIO 4 - Quiz a Scelta Multipla
+  HTML: Struttura completa dell'applicazione quiz
+  Contiene: schermata iniziale, schermata quiz, schermata risultati, elementi audio
+-->
+
+<!DOCTYPE html>
+<!-- Dichiarazione tipo documento HTML5 -->
+<html lang="it">
+<!-- 
+  Tag radice del documento, attributo lang per lingua italiana
+  Importante per: screen reader, traduzioni automatiche, SEO
+-->
+<head>
+    <!-- HEAD: Contenitore per metadati e risorse esterne -->
+    
+    <meta charset="UTF-8">
+    <!-- 
+      Codifica caratteri UTF-8: supporta tutti i caratteri (accenti, emoji, ecc.)
+      Senza questo: è, à, ù potrebbero apparire come �
+    -->
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 
+      VIEWPORT: fondamentale per design responsive
+      width=device-width: adatta la larghezza al dispositivo
+      initial-scale=1.0: zoom iniziale al 100%
+      Senza: sito potrebbe essere minuscolo su mobile
+    -->
+    
+    <title>Quiz Challenge - Testa le tue conoscenze</title>
+    <!-- Titolo della pagina (appare sulla tab del browser) -->
+    
+    <link rel="stylesheet" href="style.css">
+    <!-- 
+      Collegamento al file CSS esterno
+      Tutto lo STILE (colori, layout, animazioni) è in questo file
+    -->
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 
+      FontAwesome: libreria di icone (2000+ icone gratuite)
+      CDN: file caricato da server esterno per performance
+      Permette: <i class="fas fa-star"></i> per icona stella
+    -->
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Slab:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- 
+      Google Fonts: font personalizzati
+      Poppins: per la maggior parte del testo (moderno, leggibile)
+      Roboto Slab: per titoli (elegante, con grazie)
+      display=swap: carica font senza bloccare la visualizzazione
+    -->
+</head>
+<!--
+<script>
+console.log("=== TEST AVVIATO ===");
+
+// Test 1: Document ready
+console.log("Document caricato");
+
+// Test 2: Controlla se quizQuestions esiste
+setTimeout(function() {
+    console.log("Verifico caricamento dati...");
+    
+    if (typeof quizQuestions === 'undefined') {
+        console.error("❌ ERRORE CRITICO: quizQuestions NON ESISTE!");
+        console.error("Il file question.js probabilmente non si è caricato");
+        
+        // Mostra alert all'utente
+        alert("ERRORE: I dati del quiz non sono stati caricati.\nControlla la console (F12) per dettagli.");
+    } else {
+        console.log("✅ quizQuestions caricato correttamente");
+        console.log("Categorie:", Object.keys(quizQuestions.categories).length);
+        console.log("Domande:", quizQuestions.questions.length);
+    }
+    
+    // Test 3: Controlla se le funzioni esistono
+    if (typeof getQuestionsByCategoryAndDifficulty === 'undefined') {
+        console.error("❌ Funzione getQuestionsByCategoryAndDifficulty non esiste!");
+    } else {
+        console.log("✅ Funzioni JavaScript caricate");
+    }
+    
+    // Test 4: Verifica elementi DOM
+    const startBtn = document.getElementById('start-quiz');
+    if (!startBtn) {
+        console.error("❌ Bottone 'start-quiz' non trovato nel DOM!");
+    } else {
+        console.log("✅ Bottone trovato, aggiungo event listener di test...");
+        
+        // Aggiungi un event listener di test
+        startBtn.addEventListener('click', function() {
+            console.log("✅ CLICK FUNZIONANTE! Il bottone risponde.");
+            alert("Test: Il bottone funziona!");
+        });
+    }
+}, 1000);
+</script>
+-->
+<body>
+    <!-- 
+      BODY: Contenitore per tutto il contenuto VISIBILE
+      Tutto quello che l'utente vede è dentro <body>
+    -->
+    
+    <!-- 
+      CONTAINER PRINCIPALE: racchiude tutta l'applicazione quiz
+      Serve per: centrare, limitare larghezza, applicare sfondo
+    -->
+    <div class="quiz-container">
+        <!-- 
+          HEADER: Intestazione dell'app (sempre visibile)
+          Contiene titolo e slogan
+        -->
+        <header class="quiz-header">
+            <h1><i class="fas fa-brain"></i> Quiz Challenge</h1>
+            <!-- 
+              H1: Titolo principale (SOLO UNO per pagina - regola SEO)
+              <i class="fas fa-brain"></i>: icona cervello (simbolo intelligenza)
+            -->
+            <p class="tagline">Testa le tue conoscenze su vari argomenti</p>
+            <!-- Slogan/tagline sotto il titolo -->
+        </header>
+
+        <!-- 
+          SCHERMATA INIZIALE: prima schermata che vede l'utente
+          id="start-screen": identificatore unico per JavaScript
+          class="screen active": classe base + "active" = visibile
+        -->
+        <div id="start-screen" class="screen active">
+            <div class="start-content">
+                <!-- 
+                  ANIMAZIONE DI BENVENUTO: elemento visivo per attirare attenzione
+                  Pulse-circle: cerchio che pulsa (animazione CSS)
+                  Icona gamepad: simbolo di gioco
+                -->
+                <div class="welcome-animation">
+                    <div class="pulse-circle"></div>
+                    <i class="fas fa-gamepad"></i>
+                </div>
+                
+                <h2>Pronto per la sfida?</h2>
+                <!-- H2: Sottotitolo della schermata -->
+                
+                <p class="welcome-text">
+                    Scegli una categoria e metti alla prova le tue conoscenze.<br>
+                    Hai 30 secondi per ogni domanda. Buona fortuna!
+                </p>
+                <!-- Descrizione/introduzione al quiz -->
+                
+                <!-- 
+                  SELEZIONE CATEGORIA: permette all'utente di scegliere l'argomento
+                  Le categorie verranno generate dinamicamente da JavaScript
+                -->
+                <div class="category-selection">
+                    <h3><i class="fas fa-layer-group"></i> Scegli una categoria</h3>
+                    <!-- Titolo sezione con icona -->
+                    
+                    <div class="categories-grid" id="categories">
+                        <!-- 
+                          CONTENITORE CATEGORIE: dove verranno inserite le card categoria
+                          id="categories": JavaScript popolerà questo div
+                          .categories-grid: classe CSS per layout a griglia
+                        -->
+                    </div>
+                </div>
+
+                <!-- 
+                  SELEZIONE DIFFICOLTÀ: permette di scegliere livello difficoltà
+                  Facile, Medio, Difficile - ogni livello ha punteggio diverso
+                -->
+                <div class="difficulty-selection">
+                    <h3><i class="fas fa-chart-line"></i> Seleziona difficoltà</h3>
+                    
+                    <div class="difficulty-buttons">
+                        <!-- 
+                          BOTTONI DIFFICOLTÀ: tre bottoni, uno attivo di default
+                          data-difficulty: attributo personalizzato per JavaScript
+                        -->
+                        <button class="difficulty-btn active" data-difficulty="easy">
+                            <i class="fas fa-seedling"></i> Facile
+                        </button>
+                        <button class="difficulty-btn" data-difficulty="medium">
+                            <i class="fas fa-mountain"></i> Medio
+                        </button>
+                        <button class="difficulty-btn" data-difficulty="hard">
+                            <i class="fas fa-fire"></i> Difficile
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 
+                  IMPOSTAZIONI QUIZ: opzioni aggiuntive personalizzabili
+                  Checkbox per attivare/disattivare funzionalità
+                -->
+                <div class="quiz-settings">
+                    <div class="setting">
+                        <!-- 
+                          CHECKBOX PERSONALIZZATA: invece di <input type="checkbox">
+                          Stilizzata con CSS per aspetto migliore
+                        -->
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="timer-toggle" checked>
+                            <!-- 
+                              id="timer-toggle": identificatore per JavaScript
+                              checked: selezionato di default
+                            -->
+                            <span class="checkmark"></span>
+                            <!-- Elemento visivo della checkbox (stilizzato con CSS) -->
+                            Timer (30 secondi per domanda)
+                        </label>
+                    </div>
+                    <div class="setting">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="sound-toggle" checked>
+                            <span class="checkmark"></span>
+                            Effetti sonori
+                        </label>
+                    </div>
+                    <div class="setting">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="shuffle-toggle">
+                            <span class="checkmark"></span>
+                            Mescola domande
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 
+                  BOTTONE INIZIA QUIZ: chiamata all'azione principale
+                  btn-primary: classe per stile primario (colore principale)
+                  btn-large: classe per dimensione grande
+                -->
+                <button id="start-quiz" class="btn-primary btn-large">
+                    <i class="fas fa-play"></i> Inizia Quiz
+                </button>
+
+                <!-- 
+                  RECORD PERSONALI: mostra i migliori punteggi dell'utente
+                  Caricati da localStorage (memoria del browser)
+                -->
+                <div class="high-scores">
+                    <h4><i class="fas fa-trophy"></i> Record Personali</h4>
+                    <div class="scores-grid" id="high-scores">
+                        <!-- I record verranno caricati dinamicamente da JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 
+          SCHERMATA QUIZ: schermata di gioco principale
+          display: none di default (viene mostrata da JavaScript)
+        -->
+        <div id="quiz-screen" class="screen">
+            <div class="quiz-content">
+                <!-- 
+                  METADATI QUIZ: barra progresso, timer, statistiche
+                  Informazioni in tempo reale durante il gioco
+                -->
+                <div class="quiz-meta">
+                    <!-- BARRA DI PROGRESSO: mostra avanzamento nel quiz -->
+                    <div class="progress-container">
+                        <div class="progress-info">
+                            <span class="progress-text" id="progress-text">Domanda 1/10</span>
+                            <!-- Testo progresso: "Domanda X/Y" -->
+                            <span class="category-badge" id="current-category">Generale</span>
+                            <!-- Badge categoria corrente -->
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                            <!-- 
+                              Barra di progresso animata
+                              id="progress-fill": JavaScript cambia width %
+                            -->
+                        </div>
+                    </div>
+
+                    <!-- 
+                      STATISTICHE IN TEMPO REALE: timer, punteggio, risposte corrette
+                      Tre box affiancati con icone e valori
+                    -->
+                    <div class="stats-container">
+                        <div class="stat-box">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <span class="stat-label">Tempo</span>
+                                <span class="stat-value" id="timer">30</span>
+                                <!-- Timer countdown: 30 → 0 -->
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <i class="fas fa-star"></i>
+                            <div>
+                                <span class="stat-label">Punteggio</span>
+                                <span class="stat-value" id="score">0</span>
+                                <!-- Punteggio accumulato -->
+                            </div>
+                        </div>
+                        <div class="stat-box">
+                            <i class="fas fa-check-circle"></i>
+                            <div>
+                                <span class="stat-label">Corrette</span>
+                                <span class="stat-value" id="correct">0</span>
+                                <!-- Numero risposte corrette -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 
+                  CONTENITORE DOMANDA: area principale della domanda
+                  Contiene: difficoltà, punti, testo domanda, suggerimento
+                -->
+                <div class="question-container">
+                    <div class="question-header">
+                        <span class="difficulty-badge" id="question-difficulty">Facile</span>
+                        <!-- Badge difficoltà (colore diverso per facile/medio/difficile) -->
+                        <span class="question-points" id="question-points">+10 punti</span>
+                        <!-- Punti disponibili per questa domanda -->
+                    </div>
+                    <h2 class="question-text" id="question-text">
+                        Qual è la capitale dell'Italia?
+                    </h2>
+                    <!-- Testo della domanda (cambiato dinamicamente) -->
+                    
+                    <div class="question-hint" id="question-hint">
+                        <!-- 
+                          SUGGERIMENTO: visibile solo quando l'utente usa l'aiuto "hint"
+                          display: none di default
+                        -->
+                        <i class="fas fa-lightbulb"></i>
+                        <span>Suggerimento: È conosciuta come la Città Eterna</span>
+                    </div>
+                </div>
+
+                <!-- 
+                  CONTENITORE OPZIONI: dove compaiono le 4 risposte possibili
+                  Layout a griglia (2×2 su desktop, 1×4 su mobile)
+                -->
+                <div class="options-container" id="options-container">
+                    <!-- 
+                      Le opzioni verranno generate dinamicamente da JavaScript
+                      Ogni opzione ha: lettera (A,B,C,D), testo, event listener click
+                    -->
+                </div>
+
+                <!-- 
+                  CONTENITORE FEEDBACK: mostra se risposta corretta/errata
+                  Contiene spiegazione della risposta corretta
+                -->
+                <div class="feedback-container" id="feedback-container">
+                    <!-- FEEDBACK CORRETTO: verde, icona check -->
+                    <div class="feedback correct" id="correct-feedback">
+                        <i class="fas fa-check-circle"></i>
+                        <div>
+                            <h3>Corretto!</h3>
+                            <p id="correct-explanation">Spiegazione della risposta corretta</p>
+                        </div>
+                    </div>
+                    
+                    <!-- FEEDBACK ERRATO: rosso, icona X -->
+                    <div class="feedback incorrect" id="incorrect-feedback">
+                        <i class="fas fa-times-circle"></i>
+                        <div>
+                            <h3>Non corretto</h3>
+                            <p>La risposta corretta era: <span id="correct-answer">Roma</span></p>
+                            <p id="incorrect-explanation">Spiegazione della risposta corretta</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 
+                  CONTROLLI NAVIGAZIONE: bottoni per interagire col quiz
+                  Aiuti speciali + bottone "prossima domanda"
+                -->
+                <div class="navigation-controls">
+                    <button id="hint-btn" class="btn-secondary">
+                        <i class="fas fa-lightbulb"></i> Suggerimento
+                    </button>
+                    <!-- Aiuto: mostra suggerimento (max 3 usi) -->
+                    
+                    <button id="fifty-fifty" class="btn-secondary">
+                        <i class="fas fa-ban"></i> 50/50
+                    </button>
+                    <!-- Aiuto: elimina 2 risposte sbagliate (max 1 uso) -->
+                    
+                    <button id="skip-btn" class="btn-secondary">
+                        <i class="fas fa-forward"></i> Salta
+                    </button>
+                    <!-- Aiuto: salta domanda (max 2 usi) -->
+                    
+                    <button id="next-btn" class="btn-primary">
+                        Prossima Domanda <i class="fas fa-arrow-right"></i>
+                    </button>
+                    <!-- Bottone principale: passa alla prossima domanda -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 
+          SCHERMATA RISULTATI: mostra punteggio finale e statistiche
+          Appare quando il quiz è completato
+        -->
+        <div id="results-screen" class="screen">
+            <div class="results-content">
+                <!-- 
+                  ANIMAZIONE RISULTATI: trofeo che rimbalza + coriandoli
+                  Effetto visivo per celebrare il completamento
+                -->
+                <div class="results-animation">
+                    <div class="trophy-container">
+                        <i class="fas fa-trophy"></i>
+                        <div class="confetti"></div>
+                        <!-- Coriandoli animati con CSS (pseudo-elementi) -->
+                    </div>
+                </div>
+
+                <h2>Quiz Completato!</h2>
+                <p class="results-subtitle">Ecco come sei andato</p>
+
+                <!-- 
+                  STATISTICHE RISULTATI: 4 box con i dati finali
+                  Layout a griglia (4×1 desktop, 2×2 tablet, 1×4 mobile)
+                -->
+                <div class="results-stats">
+                    <!-- BOX RISPOSTE CORRETTE -->
+                    <div class="result-stat">
+                        <div class="result-icon correct">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="result-info">
+                            <span class="result-label">Risposte Corrette</span>
+                            <span class="result-value" id="results-correct">0/10</span>
+                        </div>
+                    </div>
+                    
+                    <!-- BOX PUNTEGGIO TOTALE -->
+                    <div class="result-stat">
+                        <div class="result-icon score">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="result-info">
+                            <span class="result-label">Punteggio Totale</span>
+                            <span class="result-value" id="results-score">0</span>
+                        </div>
+                    </div>
+                    
+                    <!-- BOX TEMPO MEDIO -->
+                    <div class="result-stat">
+                        <div class="result-icon time">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="result-info">
+                            <span class="result-label">Tempo Medio</span>
+                            <span class="result-value" id="results-time">0s</span>
+                        </div>
+                    </div>
+                    
+                    <!-- BOX RANK/CLASSIFICA -->
+                    <div class="result-stat">
+                        <div class="result-icon rank">
+                            <i class="fas fa-medal"></i>
+                        </div>
+                        <div class="result-info">
+                            <span class="result-label">Tuo Rank</span>
+                            <span class="result-value" id="results-rank">Principiante</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 
+                  DETTAGLI PERFORMANCE: grafico a barre orizzontali
+                  Mostra percentuale risposte corrette vs errate
+                -->
+                <div class="results-details">
+                    <h3><i class="fas fa-chart-bar"></i> Dettagli Performance</h3>
+                    <div class="performance-chart">
+                        <!-- 
+                          Grafico con due barre affiancate
+                          style="width: X%": impostato dinamicamente da JavaScript
+                        -->
+                        <div class="chart-bar correct" style="width: 70%">
+                            <span>Corrette: 70%</span>
+                        </div>
+                        <div class="chart-bar incorrect" style="width: 30%">
+                            <span>Errate: 30%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 
+                  REVISIONE RISPOSTE: lista di tutte le domande con risposte
+                  Permette all'utente di rivedere gli errori
+                -->
+                <div class="results-review">
+                    <h3><i class="fas fa-list-check"></i> Rivedi le tue risposte</h3>
+                    <div class="review-list" id="review-list">
+                        <!-- Le domande riviste verranno generate qui da JavaScript -->
+                    </div>
+                </div>
+
+                <!-- 
+                  AZIONI RISULTATI: bottoni per cosa fare dopo il quiz
+                  Tre opzioni: riprova, nuovo quiz, condividi
+                -->
+                <div class="results-actions">
+                    <button id="retry-quiz" class="btn-primary">
+                        <i class="fas fa-redo"></i> Riprova Quiz
+                    </button>
+                    
+                    <button id="new-quiz" class="btn-secondary">
+                        <i class="fas fa-plus"></i> Nuovo Quiz
+                    </button>
+                    
+                    <button id="share-results" class="btn-secondary">
+                        <i class="fas fa-share-alt"></i> Condividi
+                    </button>
+                </div>
+
+                <!-- 
+                  MESSAGGIO MOTIVAZIONALE: frase incoraggiante personalizzata
+                  Basata sul punteggio ottenuto (perfetto, ottimo, buono, ecc.)
+                -->
+                <div class="results-message" id="results-message">
+                    <i class="fas fa-quote-left"></i>
+                    <p>Grande risultato! Continua così per diventare un esperto!</p>
+                    <i class="fas fa-quote-right"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- 
+          FOOTER: piè di pagina con informazioni generali
+          Sempre visibile, in fondo al container
+        -->
+        <footer class="quiz-footer">
+            <p>Quiz Challenge v1.0 | 
+                <span id="total-questions">0</span> domande disponibili | 
+                <span id="total-categories">0</span> categorie
+            </p>
+            <!-- Statistiche globali (caricate da JavaScript) -->
+            
+            <p class="footer-note">
+                <i class="fas fa-info-circle"></i>
+                Tutte le domande sono verificate e accuratamente controllate
+            </p>
+            <!-- Nota informativa/disclaimer -->
+        </footer>
+    </div>
+
+    <!-- 
+      MODAL AIUTI: finestra popup che spiega gli aiuti disponibili
+      Si apre con F1 o cliccando su "?" (non implementato in questo esempio)
+    -->
+    <div id="help-modal" class="modal">
+        <!-- 
+          MODAL: sovrapposizione scura su tutto + contenuto centrato
+          display: none di default, mostrato da JavaScript
+        -->
+        <div class="modal-content">
+            <h2><i class="fas fa-life-ring"></i> Aiuti Disponibili</h2>
+            
+            <div class="help-items">
+                <!-- ITEM SUGGERIMENTO -->
+                <div class="help-item">
+                    <div class="help-icon hint">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <div class="help-info">
+                        <h3>Suggerimento</h3>
+                        <p>Ricevi un suggerimento per la domanda corrente. Usabile 3 volte per quiz.</p>
+                    </div>
+                </div>
+                
+                <!-- ITEM 50/50 -->
+                <div class="help-item">
+                    <div class="help-icon fifty">
+                        <i class="fas fa-ban"></i>
+                    </div>
+                    <div class="help-info">
+                        <h3>50/50</h3>
+                        <p>Elimina due risposte sbagliate. Usabile 1 volta per quiz.</p>
+                    </div>
+                </div>
+                
+                <!-- ITEM SALTA DOMANDA -->
+                <div class="help-item">
+                    <div class="help-icon skip">
+                        <i class="fas fa-forward"></i>
+                    </div>
+                    <div class="help-info">
+                        <h3>Salta Domanda</h3>
+                        <p>Salta la domanda corrente senza penalità. Usabile 2 volte per quiz.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="close-help" class="btn-primary">Ho Capito</button>
+            <!-- Bottone per chiudere il modal -->
+        </div>
+    </div>
+
+    <!-- 
+      ELEMENTI AUDIO: per effetti sonori durante il quiz
+      Precaricati ma non riprodotti fino a quando necessario
+    -->
+     <audio id="correct-sound" preload="none"></audio>
+        <!-- 
+     <audio id="correct-sound" preload="auto">
+          Suono per risposta corretta
+          preload="auto": carica l'audio all'inizio (pronto all'uso)
+          source: file audio da CDN esterno (Mixkit - suoni gratuiti)
+        -->
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3" type="audio/mpeg">
+    </audio>
+        <audio id="incorrect-sound" preload="none"></audio>
+    
+        <!-- Suono per risposta errata
+        <audio id="incorrect-sound" preload="auto"> 
+        -->
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="click-sound" preload="none">
+        <!-- Suono per click/interazioni -->
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="timer-sound" preload="none">
+        <!-- Suono tic-tac timer (ultimi 5 secondi) -->
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-fast-clock-ticking-1053.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="complete-sound" preload="none">
+        <!-- Suono per completamento quiz -->
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- 
+      COLLEGAMENTO AL FILE DATI: contiene tutte le domande del quiz
+      Separato per mantenere il codice organizzato
+    
+    <script src="questions.js"></script>
+    
+    
+      COLLEGAMENTO AL FILE JAVASCRIPT PRINCIPALE
+      Contiene tutta la logica dell'applicazione
+      SEMPRE alla fine del body per performance
+    
+    <script src="script.js"></script>
+    -->
+    <script>
+// === INIZIO CONTENUTO DI question.js ===
+const quizQuestions = {
+    categories: {
+        general: {
+            name: "Conoscenze Generali",
+            icon: "fas fa-globe",
+            description: "Domande su vari argomenti",
+            color: "#4a6bff"
+        },
+        science: {
+            name: "Scienza",
+            icon: "fas fa-flask",
+            description: "Fisica, chimica, biologia",
+            color: "#28a745"
+        },
+        history: {
+            name: "Storia",
+            icon: "fas fa-landmark",
+            description: "Eventi storici e personaggi",
+            color: "#dc3545"
+        },
+        geography: {
+            name: "Geografia",
+            icon: "fas fa-map",
+            description: "Paesi, capitali, fiumi",
+            color: "#17a2b8"
+        },
+        sports: {
+            name: "Sport",
+            icon: "fas fa-futbol",
+            description: "Calcio, tennis, Olimpiadi",
+            color: "#ffc107"
+        },
+        entertainment: {
+            name: "Intrattenimento",
+            icon: "fas fa-film",
+            description: "Cinema, musica, TV",
+            color: "#e83e8c"
+        },
+        technology: {
+            name: "Tecnologia",
+            icon: "fas fa-laptop-code",
+            description: "Computer, internet, programmazione",
+            color: "#6f42c1"
+        },
+        literature: {
+            name: "Letteratura",
+            icon: "fas fa-book",
+            description: "Autori, libri, poesie",
+            color: "#20c997"
+        }
+    },
+
+    questions: [
+        // Categoria: Generale
+        {
+            id: 1,
+            category: "general",
+            difficulty: "easy",
+            question: "Qual è la capitale dell'Italia?",
+            options: ["Milano", "Roma", "Napoli", "Firenze"],
+            correctAnswer: 1,
+            explanation: "Roma è la capitale d'Italia dal 1871. È anche conosciuta come la Città Eterna.",
+            hint: "È conosciuta come la Città Eterna"
+        },
+        {
+            id: 2,
+            category: "general",
+            difficulty: "easy",
+            question: "Quanti giorni ci sono in un anno bisestile?",
+            options: ["365", "366", "364", "367"],
+            correctAnswer: 1,
+            explanation: "Un anno bisestile ha 366 giorni, con febbraio che ha 29 giorni invece di 28.",
+            hint: "Febbraio ha un giorno in più"
+        },
+        {
+            id: 3,
+            category: "general",
+            difficulty: "medium",
+            question: "Quale di questi non è un sistema operativo?",
+            options: ["Windows", "Linux", "Photoshop", "macOS"],
+            correctAnswer: 2,
+            explanation: "Photoshop è un software di grafica della Adobe, non un sistema operativo.",
+            hint: "È un software di editing grafico"
+        },
+        {
+            id: 4,
+            category: "general",
+            difficulty: "hard",
+            question: "Quale di questi elementi chimici è un gas nobile?",
+            options: ["Ossigeno", "Azoto", "Argon", "Cloro"],
+            correctAnswer: 2,
+            explanation: "L'argon è un gas nobile, gruppo 18 della tavola periodica, noto per la sua inerzia chimica.",
+            hint: "Si trova nel gruppo 18 della tavola periodica"
+        },
+
+        // Categoria: Scienza
+        {
+            id: 5,
+            category: "science",
+            difficulty: "easy",
+            question: "Quale pianeta è conosciuto come il Pianeta Rosso?",
+            options: ["Venere", "Marte", "Giove", "Saturno"],
+            correctAnswer: 1,
+            explanation: "Marte è chiamato il Pianeta Rosso a causa dell'ossido di ferro sulla sua superficie.",
+            hint: "Il suo colore è dovuto all'ossido di ferro"
+        },
+        {
+            id: 6,
+            category: "science",
+            difficulty: "medium",
+            question: "Qual è l'elemento chimico più abbondante nell'universo?",
+            options: ["Ossigeno", "Carbonio", "Idrogeno", "Elio"],
+            correctAnswer: 2,
+            explanation: "L'idrogeno costituisce circa il 75% della massa elementare dell'universo.",
+            hint: "È l'elemento più leggero della tavola periodica"
+        },
+        {
+            id: 7,
+            category: "science",
+            difficulty: "hard",
+            question: "Quanti cromosomi ha una cellula umana normale?",
+            options: ["23", "46", "64", "92"],
+            correctAnswer: 1,
+            explanation: "Le cellule umane somatiche hanno 46 cromosomi (23 coppie).",
+            hint: "È un numero pari"
+        },
+
+        // Categoria: Storia
+        {
+            id: 8,
+            category: "history",
+            difficulty: "easy",
+            question: "In quale anno è caduto il Muro di Berlino?",
+            options: ["1987", "1989", "1991", "1993"],
+            correctAnswer: 1,
+            explanation: "Il Muro di Berlino cadde il 9 novembre 1989, evento che segnò la fine della Guerra Fredda.",
+            hint: "Negli anni '80"
+        },
+        {
+            id: 9,
+            category: "history",
+            difficulty: "medium",
+            question: "Chi fu il primo presidente degli Stati Uniti?",
+            options: ["Thomas Jefferson", "Abraham Lincoln", "George Washington", "John Adams"],
+            correctAnswer: 2,
+            explanation: "George Washington fu il primo presidente degli USA, in carica dal 1789 al 1797.",
+            hint: "Il suo volte è sulla banconota da 1 dollaro"
+        },
+
+        // Categoria: Geografia
+        {
+            id: 10,
+            category: "geography",
+            difficulty: "easy",
+            question: "Qual è il fiume più lungo del mondo?",
+            options: ["Nilo", "Rio delle Amazzoni", "Mississippi", "Yangtze"],
+            correctAnswer: 1,
+            explanation: "Il Rio delle Amazzoni è il fiume più lungo del mondo con circa 6.992 km.",
+            hint: "Si trova in Sud America"
+        },
+        {
+            id: 11,
+            category: "geography",
+            difficulty: "medium",
+            question: "Quale di questi paesi non fa parte dell'Unione Europea?",
+            options: ["Svizzera", "Francia", "Germania", "Italia"],
+            correctAnswer: 0,
+            explanation: "La Svizzera non fa parte dell'UE, pur essendo in Europa.",
+            hint: "È famosa per le banche e gli orologi"
+        },
+
+        // Categoria: Sport
+        {
+            id: 12,
+            category: "sports",
+            difficulty: "easy",
+            question: "In quale sport si usa una mazza chiamata 'racchetta'?",
+            options: ["Calcio", "Tennis", "Pallacanestro", "Nuoto"],
+            correctAnswer: 1,
+            explanation: "Nel tennis si usa una racchetta per colpire la palla.",
+            hint: "Si gioca su un campo diviso da una rete"
+        },
+        {
+            id: 13,
+            category: "sports",
+            difficulty: "hard",
+            question: "Quanti giocatori ci sono in una squadra di baseball in campo?",
+            options: ["7", "9", "11", "13"],
+            correctAnswer: 1,
+            explanation: "Una squadra di baseball ha 9 giocatori in campo contemporaneamente.",
+            hint: "È un numero dispari"
+        },
+
+        // Categoria: Intrattenimento
+        {
+            id: 14,
+            category: "entertainment",
+            difficulty: "easy",
+            question: "Chi ha diretto il film 'Titanic'?",
+            options: ["Steven Spielberg", "James Cameron", "Christopher Nolan", "Martin Scorsese"],
+            correctAnswer: 1,
+            explanation: "James Cameron ha diretto Titanic nel 1997, film vincitore di 11 Oscar.",
+            hint: "Ha anche diretto Avatar"
+        },
+
+        // Categoria: Tecnologia
+        {
+            id: 15,
+            category: "technology",
+            difficulty: "medium",
+            question: "Cosa significa l'acronimo 'HTML'?",
+            options: [
+                "Hyper Text Markup Language",
+                "High Tech Modern Language",
+                "Hyper Transfer Markup Language",
+                "Home Tool Markup Language"
+            ],
+            correctAnswer: 0,
+            explanation: "HTML sta per Hyper Text Markup Language, il linguaggio di markup standard per le pagine web.",
+            hint: "È il linguaggio base del web"
+        },
+
+        // Categoria: Letteratura
+        {
+            id: 16,
+            category: "literature",
+            difficulty: "medium",
+            question: "Chi ha scritto 'La Divina Commedia'?",
+            options: ["Francesco Petrarca", "Dante Alighieri", "Giovanni Boccaccio", "Ludovico Ariosto"],
+            correctAnswer: 1,
+            explanation: "Dante Alighieri scrisse la Divina Commedia tra il 1304 e il 1321.",
+            hint: "L'autore è fiorentino"
+        }
+    ],
+
+    points: {
+        easy: 10,
+        medium: 20,
+        hard: 30
+    },
+
+    resultMessages: {
+        perfect: [
+            "Perfetto! Sei un vero genio! 🧠",
+            "Punteggio massimo! Impressionante! ⭐",
+            "100%! Non c'è niente da aggiungere! 🏆"
+        ],
+        excellent: [
+            "Eccellente! Conoscenze straordinarie! 🌟",
+            "Fantastico! Sei davvero preparato! 💪",
+            "Ottimo lavoro! Continua così! 🚀"
+        ],
+        good: [
+            "Buon risultato! Hai solide conoscenze! 👍",
+            "Ben fatto! Con un po' di studio migliorerai ancora! 📚",
+            "Buona performance! Sei sulla strada giusta! 💡"
+        ],
+        average: [
+            "Discreto! C'è spazio per migliorare! 📖",
+            "Non male! Con più pratica andrai meglio! ✨",
+            "Accettabile! Continua a studiare! 🎯"
+        ],
+        poor: [
+            "Puoi fare di meglio! Non demordere! 💪",
+            "C'è molto da imparare! Inizia ora! 🚀",
+            "Non preoccuparti, ogni esperienza è utile! 🌱"
+        ]
+    }
+};
+
+// Funzione per ottenere domande filtrate
+function getQuestionsByCategoryAndDifficulty(category, difficulty) {
+    return quizQuestions.questions.filter(q => 
+        (category === 'all' || q.category === category) &&
+        (difficulty === 'all' || q.difficulty === difficulty)
+    );
+}
+
+// Funzione per mescolare array (algoritmo Fisher-Yates)
+function shuffleArray(array) {
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+}
+
+// Funzione per ottenere statistiche categoria
+function getCategoryStats(category) {
+    const categoryQuestions = quizQuestions.questions.filter(q => 
+        category === 'all' ? true : q.category === category
+    );
+    
+    return {
+        total: categoryQuestions.length,
+        easy: categoryQuestions.filter(q => q.difficulty === 'easy').length,
+        medium: categoryQuestions.filter(q => q.difficulty === 'medium').length,
+        hard: categoryQuestions.filter(q => q.difficulty === 'hard').length
+    };
+}
+// === FINE CONTENUTO DI question.js ===
+</script>
+
+<script src="script.js"></script>
+
+<script>
+// === DEBUG AVANZATO ===
+console.log("🔍 DEBUG AVANZATO - Analisi database");
+
+// 1. Verifica STRUTTURA COMPLETA del database
+console.log("1. STRUTTURA quizQuestions:");
+console.log(quizQuestions);
+
+// 2. Controlla le CATEGORIE definite
+console.log("2. CATEGORIE definite:");
+console.log("Keys:", Object.keys(quizQuestions.categories));
+console.log("Valore 'general':", quizQuestions.categories.general);
+
+// 3. Controlla le DOMANDE
+console.log("3. DOMANDE disponibili:");
+console.log("Numero totale:", quizQuestions.questions.length);
+
+// 4. Analisi DETTAGLIATA delle prime domande
+console.log("4. ANALISI prime 5 domande:");
+quizQuestions.questions.slice(0, 5).forEach((q, i) => {
+    console.log(`   Domanda ${i}:`);
+    console.log(`     Testo: "${q.question.substring(0, 40)}..."`);
+    console.log(`     Categoria: "${q.category}" (tipo: ${typeof q.category})`);
+    console.log(`     Questa categoria esiste?`, q.category in quizQuestions.categories);
+});
+
+// 5. Conta manualmente le domande per categoria
+console.log("5. CONTEggio MANUALE per categoria:");
+const categoryCount = {};
+quizQuestions.questions.forEach(q => {
+    categoryCount[q.category] = (categoryCount[q.category] || 0) + 1;
+});
+console.log("Conteggio:", categoryCount);
+
+// 6. Test DIRETTO del filtro
+console.log("6. TEST FILTRO DIRETTO:");
+const generalQuestions = quizQuestions.questions.filter(q => {
+    console.log(`   Controllo: "${q.category}" === "general"?`, q.category === 'general');
+    return q.category === 'general';
+});
+console.log(`   Domande 'general' trovate: ${generalQuestions.length}`);
+
+// 7. Test con trim() (elimina spazi)
+console.log("7. TEST CON TRIM():");
+const generalQuestionsTrimmed = quizQuestions.questions.filter(q => 
+    q.category.trim() === 'general'
+);
+console.log(`   Con trim(): ${generalQuestionsTrimmed.length} domande`);
+
+// 8. Test case-insensitive
+console.log("8. TEST CASE-INSENSITIVE:");
+const generalQuestionsCaseInsensitive = quizQuestions.questions.filter(q => 
+    q.category.toLowerCase() === 'general'
+);
+console.log(`   Case-insensitive: ${generalQuestionsCaseInsensitive.length} domande`);
+</script>
+
+
+</body>
+</html>
+

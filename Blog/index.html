@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Local Blog</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📝 My Local Blog</h1>
+            <p>Crea, modifica e cancella i tuoi post - tutto salvato nel browser!</p>
+        </header>
+
+        <main>
+            <!-- Form per nuovi post -->
+            <section class="post-form-section">
+                <h2>Crea Nuovo Post</h2>
+                <form id="postForm">
+                    <div class="form-group">
+                        <label for="postTitle">Titolo:</label>
+                        <input type="text" id="postTitle" required placeholder="Inserisci il titolo">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="postContent">Contenuto:</label>
+                        <textarea id="postContent" rows="5" required placeholder="Scrivi il contenuto del post..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="postAuthor">Autore:</label>
+                        <input type="text" id="postAuthor" required placeholder="Il tuo nome">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Pubblica Post</button>
+                </form>
+            </section>
+
+            <!-- Lista posts -->
+            <section class="posts-section">
+                <h2>Tutti i Post</h2>
+                <div id="postsContainer" class="posts-grid">
+                    <!-- I post verranno inseriti qui dinamicamente -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal per modifica -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Modifica Post</h3>
+                <span class="close">&times;</span>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editPostId">
+                <div class="form-group">
+                    <label for="editTitle">Titolo:</label>
+                    <input type="text" id="editTitle" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editContent">Contenuto:</label>
+                    <textarea id="editContent" rows="5" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editAuthor">Autore:</label>
+                    <input type="text" id="editAuthor" required>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Annulla</button>
+                    <button type="submit" class="btn btn-primary">Salva Modifiche</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

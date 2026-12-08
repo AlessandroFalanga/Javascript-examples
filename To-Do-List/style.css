@@ -1,0 +1,1431 @@
+/* 
+   ============================================
+   VARIABILI CSS (CUSTOM PROPERTIES)
+   ============================================
+*/
+:root {
+    /* 
+        :root = elemento radice (<html>)
+        Qui definiamo variabili per il design system
+        Facilita: cambiare colori, mantenere consistenza, tema scuro/chairo
+    */
+    
+    --primary-color: #3b82f6;
+    /* 
+        Colore PRIMARIO: blu
+        Usato per: bottoni principali, evidenziazioni, link
+        Scelto per: buon contrasto, riconoscibilità, accessibilità
+    */
+    
+    --primary-dark: #1d4ed8;
+    /* 
+        Versione più scura del primario
+        Usato per: hover states, elementi attivi
+    */
+    
+    --success-color: #10b981;
+    /* Verde per: completamento, successo, stati positivi */
+    
+    --danger-color: #ef4444;
+    /* Rosso per: eliminazione, errori, pericolo */
+    
+    --warning-color: #f59e0b;
+    /* Arancione per: avvisi, modifiche, stati intermedi */
+    
+    --background-color: #f8fafc;
+    /* 
+        Colore di sfondo PRINCIPALE
+        Grigio molto chiaro (quasi bianco)
+        Meno affaticamento visivo del bianco puro
+    */
+    
+    --surface-color: #ffffff;
+    /* 
+        Colore per "superfici" (card, contenitori)
+        Bianco puro per contrasto su sfondo grigio
+    */
+    
+    --text-color: #334155;
+    /* 
+        Colore del TESTO PRINCIPALE
+        Grigio scuro (non nero puro) meno aggressivo
+        #334155 = ottimo contrasto su sfondo bianco
+    */
+    
+    --text-secondary: #64748b;
+    /* 
+        Colore per testo SECONDARIO
+        Grigio medio per: didascalie, info minori
+    */
+    
+    --border-color: #e2e8f0;
+    /* 
+        Colore per BORDI
+        Grigio chiarissimo, sottile ma visibile
+    */
+    
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    /* 
+        Ombra STANDARD (piccola)
+        offset-x | offset-y | blur-radius | spread-radius | color
+        -1px: negativo = ombra più stretta dell'elemento
+        rgba(0,0,0,0.1): nero al 10% opacità
+    */
+    
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    /* Ombra GRANDE per enfasi (card, modali) */
+    
+    --transition: all 0.2s ease;
+    /* 
+        Transizione predefinita
+        all: tutte le proprietà animate
+        0.2s: durata veloce (200ms)
+        ease: accelerazione/decelerazione naturale
+    */
+}
+
+/* 
+   ============================================
+   RESET CSS
+   ============================================
+*/
+* {
+    /* 
+        * = selettore universale (TUTTI gli elementi)
+        RESET: rimuove stili default del browser
+        Importante per consistenza cross-browser
+    */
+    margin: 0;
+    /* Rimuove TUTTI i margini predefiniti */
+    padding: 0;
+    /* Rimuove TUTTI i padding predefiniti */
+    box-sizing: border-box;
+    /* 
+        BOX-SIZING: border-box
+        IL CONCETTO PIÙ IMPORTANTE DEL CSS!
+        
+        Senza border-box: width: 200px + padding: 20px = 240px totale
+        Con border-box: width: 200px INCLUDE padding e border
+        
+        Esempio:
+        .box {
+            width: 200px;
+            padding: 20px;       → Contenuto diventa 160px
+            border: 5px solid;   → Contenuto diventa 150px
+        }
+        L'elemento è SEMPRE 200px totale!
+    */
+}
+
+/* 
+   ============================================
+   STILI BASE DEL BODY
+   ============================================
+*/
+body {
+    font-family: 'Poppins', sans-serif;
+    /* 
+        Font principale: Poppins (importato da Google Fonts)
+        Fallback: sans-serif se Poppins non carica
+    */
+    
+    background: linear-gradient(135deg, #f0f9ff 0%, var(--background-color) 100%);
+    /* 
+        Gradiente di sfondo
+        135deg: angolo diagonale (da in alto a sinistra a in basso a destra)
+        #f0f9ff: blu chiarissimo (0% = inizio)
+        var(--background-color): grigio chiaro (100% = fine)
+        
+        Più interessante del colore piatto
+    */
+    
+    color: var(--text-color);
+    /* Colore testo dalle variabili */
+    
+    line-height: 1.6;
+    /* 
+        Interlinea: 1.6 × dimensione font
+        1.6 = ottimale per leggibilità (default è ~1.2)
+    */
+    
+    min-height: 100vh;
+    /* 
+        Altezza minima: 100vh (100% viewport height)
+        Garantisce che il body copra TUTTA l'altezza della finestra
+        Anche con poco contenuto
+    */
+    
+    padding: 20px;
+    /* Padding attorno a tutto il body */
+}
+
+/* 
+   ============================================
+   CONTAINER PRINCIPALE
+   ============================================
+*/
+.container {
+    max-width: 800px;
+    /* 
+        Larghezza massima: 800px
+        Su schermi grandi, non si allarga oltre
+    */
+    
+    margin: 0 auto;
+    /* 
+        margin: 0 auto = CENTRATURA ORIZZONTALE
+        Sopra/sotto: 0, sinistra/destra: auto
+        Auto distribuisce lo spazio equamente ai lati
+    */
+    
+    background-color: var(--surface-color);
+    /* Sfondo bianco per contrasto con body */
+    
+    border-radius: 20px;
+    /* 
+        Angoli arrotondati: 20px
+        Dà un aspetto moderno e amichevole
+    */
+    
+    box-shadow: var(--shadow-lg);
+    /* Ombra grande per effetto "sollevato" */
+    
+    padding: 30px;
+    /* Spazio interno generoso */
+    
+    position: relative;
+    /* 
+        relative: posizione relativa (non cambia nulla di default)
+        Permette di posizionare elementi figli in modo absolute RISPETTO a questo
+    */
+    
+    overflow: hidden;
+    /* 
+        hidden: nasconde contenuti che escono dai bordi
+        Importante per bordi arrotondati
+    */
+}
+
+/* 
+   ============================================
+   HEADER DELL'APP
+   ============================================
+*/
+.app-header {
+    text-align: center;
+    /* Centra tutto il contenuto orizzontalmente */
+    
+    margin-bottom: 30px;
+    /* Spazio sotto l'header */
+    
+    padding-bottom: 20px;
+    /* Spazio interno sotto (per la linea) */
+    
+    border-bottom: 2px solid var(--border-color);
+    /* 
+        Linea decorativa sotto l'header
+        2px spessa, colore bordo
+        Separa visivamente l'header dal contenuto
+    */
+}
+
+.app-header h1 {
+    font-size: 2.5rem;
+    /* 
+        2.5rem = 2.5 × 16px (default) = 40px
+        rem: unità relativa al font-size dell'elemento root
+        Se l'utente ingrandisce il font, tutto scala proporzionalmente
+    */
+    
+    color: var(--primary-color);
+    /* Colore primario per enfasi */
+    
+    margin-bottom: 10px;
+    /* Spazio sotto il titolo */
+    
+    display: flex;
+    /* 
+        Flexbox: sistema di layout 1D
+        Permette di allineare icona e testo
+    */
+    
+    align-items: center;
+    /* Centra verticalmente icona e testo */
+    
+    justify-content: center;
+    /* Centra orizzontalmente nel contenitore */
+    
+    gap: 15px;
+    /* 
+        gap: spazio tra elementi flex
+        Moderno, meglio di margin sui singoli elementi
+    */
+}
+
+.subtitle {
+    color: var(--text-secondary);
+    /* Colore secondario (meno enfasi) */
+    
+    font-size: 1.1rem;
+    /* Leggermente più grande del testo normale */
+}
+
+/* 
+   ============================================
+   BARRA STATISTICHE
+   ============================================
+*/
+.stats-bar {
+    display: grid;
+    /* 
+        CSS Grid: sistema di layout 2D
+        Perfetto per layout a griglia
+    */
+    
+    grid-template-columns: repeat(3, 1fr);
+    /* 
+        Crea 3 colonne di uguale larghezza
+        1fr = 1 frazione dello spazio disponibile
+        Se ci sono 3 colonne da 1fr, ognuna prende 1/3
+    */
+    
+    gap: 20px;
+    /* Spazio tra le celle della griglia */
+    
+    margin-bottom: 30px;
+    /* Spazio sotto la barra */
+    
+    background: var(--background-color);
+    /* Sfondo grigio chiaro */
+    
+    padding: 20px;
+    /* Spazio interno */
+    
+    border-radius: 15px;
+    /* Angoli arrotondati */
+    
+    border: 1px solid var(--border-color);
+    /* Bordo sottile */
+}
+
+.stat {
+    text-align: center;
+    /* Centra testo orizzontalmente */
+    
+    padding: 15px;
+    /* Spazio interno */
+    
+    background: var(--surface-color);
+    /* Sfondo bianco per contrasto */
+    
+    border-radius: 10px;
+    /* Angoli arrotondati */
+    
+    transition: var(--transition);
+    /* Animazione su hover */
+}
+
+.stat:hover {
+    transform: translateY(-3px);
+    /* 
+        translateY(-3px): solleva di 3px
+        Effetto interattivo "fluttuante"
+    */
+    
+    box-shadow: var(--shadow);
+    /* Aggiunge ombra quando sollevato */
+}
+
+.stat-number {
+    display: block;
+    /* 
+        block: occupa tutta la larghezza disponibile
+        Il numero va a capo rispetto all'etichetta
+    */
+    
+    font-size: 2.5rem;
+    /* Molto grande per enfasi */
+    
+    font-weight: 700;
+    /* 700 = bold (grassetto) */
+    
+    color: var(--primary-color);
+    /* Colore primario */
+    
+    margin-bottom: 5px;
+    /* Spazio sotto il numero */
+}
+
+.stat-label {
+    color: var(--text-secondary);
+    /* Colore secondario */
+    
+    font-size: 0.9rem;
+    /* Piccolo */
+    
+    text-transform: uppercase;
+    /* 
+        uppercase: tutto maiuscolo
+        Per differenziare dalle normali etichette
+    */
+    
+    letter-spacing: 1px;
+    /* 
+        letter-spacing: 1px
+        Aumenta spazio tra lettere
+        Migliora leggibilità del testo tutto maiuscolo
+    */
+}
+
+/* 
+   ============================================
+   SEZIONE INPUT
+   ============================================
+*/
+.input-section {
+    margin-bottom: 30px;
+    /* Spazio sotto la sezione */
+}
+
+.input-group {
+    display: flex;
+    /* Flexbox per affiancare input e bottone */
+    
+    gap: 10px;
+    /* Spazio tra input e bottone */
+    
+    margin-bottom: 10px;
+    /* Spazio sotto il gruppo */
+}
+
+#new-task-input {
+    flex: 1;
+    /* 
+        flex: 1 = grow: 1, shrink: 1, basis: 0
+        Occupa TUTTO lo spazio disponibile
+        Il bottone ha dimensione fissa
+    */
+    
+    padding: 15px 20px;
+    /* 
+        Padding: 15px sopra/sotto, 20px sinistra/destra
+        Generoso per comodità di click su mobile
+    */
+    
+    border: 2px solid var(--border-color);
+    /* Bordo spesso 2px */
+    
+    border-radius: 12px;
+    /* Angoli molto arrotondati */
+    
+    font-size: 1.1rem;
+    /* Leggermente più grande del normale */
+    
+    font-family: 'Poppins', sans-serif;
+    /* 
+        Specifica il font (erediterebbe comunque dal body)
+        Importante per consistenza
+    */
+    
+    transition: var(--transition);
+    /* Animazione per focus */
+    
+    background-color: var(--surface-color);
+    /* Sfondo bianco */
+}
+
+#new-task-input:focus {
+    /* 
+        :focus = quando l'elemento è selezionato (click o tab)
+        IMPORTANTE per accessibilità
+    */
+    outline: none;
+    /* 
+        Rimuove l'outline blu default del browser
+        Lo sostituiamo con qualcosa di migliore
+    */
+    
+    border-color: var(--primary-color);
+    /* Cambia colore bordo in focus */
+    
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    /* 
+        Ombra di focus per accessibilità
+        rgba(59,130,246,0.1): primary-color al 10% opacità
+        3px: spread radius (si espande attorno all'elemento)
+    */
+}
+
+.btn-add {
+    background-color: var(--primary-color);
+    /* Sfondo blu */
+    
+    color: white;
+    /* Testo bianco */
+    
+    border: none;
+    /* Nessun bordo */
+    
+    padding: 15px 30px;
+    /* Padding generoso */
+    
+    border-radius: 12px;
+    /* Angoli arrotondati come l'input */
+    
+    font-size: 1.1rem;
+    /* Stessa dimensione dell'input */
+    
+    font-weight: 500;
+    /* 500 = medium (medio) */
+    
+    cursor: pointer;
+    /* 
+        cursor: pointer = manina al passaggio del mouse
+        Indica che l'elemento è cliccabile
+    */
+    
+    display: flex;
+    /* Flex per allineare icona e testo */
+    
+    align-items: center;
+    /* Centra verticalmente */
+    
+    gap: 10px;
+    /* Spazio tra icona e testo */
+    
+    transition: var(--transition);
+    /* Animazione su hover */
+}
+
+.btn-add:hover {
+    background-color: var(--primary-dark);
+    /* Blu più scuro al hover */
+    
+    transform: translateY(-2px);
+    /* Solleva leggermente */
+}
+
+.btn-add:active {
+    transform: translateY(0);
+    /* 
+        :active = quando il bottone è premuto (click tenuto)
+        Torna alla posizione originale
+        Dà feedback tattile
+    */
+}
+
+.input-hint {
+    color: var(--text-secondary);
+    /* Colore secondario */
+    
+    font-size: 0.9rem;
+    /* Piccolo */
+    
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    /* Allinea icona e testo */
+    
+    padding-left: 10px;
+    /* Leggero rientro */
+}
+
+/* 
+   ============================================
+   FILTRI
+   ============================================
+*/
+.filters {
+    display: flex;
+    /* Bottoni in riga */
+    
+    gap: 10px;
+    /* Spazio tra bottoni */
+    
+    margin-bottom: 30px;
+    /* Spazio sotto */
+    
+    justify-content: center;
+    /* Centra i bottoni orizzontalmente */
+    
+    flex-wrap: wrap;
+    /* 
+        wrap: se non c'è spazio, va a capo
+        Importante per mobile
+    */
+}
+
+.filter-btn {
+    padding: 12px 24px;
+    /* Padding consistente */
+    
+    background-color: var(--background-color);
+    /* Sfondo grigio chiaro */
+    
+    border: 2px solid var(--border-color);
+    /* Bordo spesso 2px */
+    
+    border-radius: 10px;
+    /* Angoli arrotondati */
+    
+    color: var(--text-color);
+    /* Colore testo normale */
+    
+    font-family: 'Poppins', sans-serif;
+    /* Font consistente */
+    
+    font-size: 1rem;
+    /* Dimensione normale */
+    
+    cursor: pointer;
+    /* Manina al passaggio */
+    
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    /* Allinea icona e testo */
+    
+    transition: var(--transition);
+    /* Animazione */
+}
+
+.filter-btn:hover {
+    border-color: var(--primary-color);
+    /* Bordo blu al hover */
+    
+    transform: translateY(-2px);
+    /* Solleva */
+}
+
+.filter-btn.active {
+    /* 
+        .active = quando il bottone è selezionato
+        JavaScript aggiunge/rimuove questa classe
+    */
+    background-color: var(--primary-color);
+    /* Sfondo blu */
+    
+    color: white;
+    /* Testo bianco */
+    
+    border-color: var(--primary-color);
+    /* Bordo blu (stesso colore) */
+}
+
+/* 
+   ============================================
+   CONTENITORE LISTA TASK
+   ============================================
+*/
+.tasks-container {
+    margin-bottom: 30px;
+    /* Spazio sotto */
+}
+
+.tasks-list {
+    list-style: none;
+    /* 
+        Rimuove i pallini/numerali default delle liste
+        Vogliamo il nostro stile personalizzato
+    */
+    
+    max-height: 400px;
+    /* 
+        Altezza massima: 400px
+        Se ci sono molte task, compare lo scroll
+    */
+    
+    overflow-y: auto;
+    /* 
+        overflow-y: auto
+        Se il contenuto supera l'altezza, aggiunge scroll VERTICALE
+        Solo quando necessario (auto)
+    */
+    
+    padding-right: 10px;
+    /* 
+        Padding a destra per non far sovrapporre
+        lo scrollbar al contenuto
+    */
+}
+
+/* 
+   ============================================
+   STILI SCROLLBAR PERSONALIZZATA
+   ============================================
+*/
+.tasks-list::-webkit-scrollbar {
+    /* 
+        ::-webkit-scrollbar = pseudo-elemento per la scrollbar
+        Funziona solo su Chrome, Safari, Edge (Webkit/Blink)
+        Firefox usa scrollbar-width e scrollbar-color
+    */
+    width: 8px;
+    /* Larghezza della scrollbar */
+}
+
+.tasks-list::-webkit-scrollbar-track {
+    /* La "rotaia" della scrollbar */
+    background: var(--background-color);
+    /* Sfondo grigio chiaro */
+    border-radius: 4px;
+    /* Angoli arrotondati */
+}
+
+.tasks-list::-webkit-scrollbar-thumb {
+    /* La "maniglia" della scrollbar */
+    background: var(--primary-color);
+    /* Colore primario */
+    border-radius: 4px;
+    /* Angoli arrotondati */
+}
+
+/* 
+   ============================================
+   SINGOLA TASK (ITEM)
+   ============================================
+*/
+.task-item {
+    background-color: var(--surface-color);
+    /* Sfondo bianco */
+    
+    border: 2px solid var(--border-color);
+    /* Bordo */
+    
+    border-radius: 12px;
+    /* Angoli arrotondati */
+    
+    padding: 18px 20px;
+    /* Padding generoso */
+    
+    margin-bottom: 15px;
+    /* Spazio tra task */
+    
+    display: flex;
+    /* Flexbox per allineare contenuto */
+    
+    align-items: center;
+    /* Centra verticalmente */
+    
+    gap: 15px;
+    /* Spazio tra elementi */
+    
+    transition: var(--transition);
+    /* Animazione */
+    
+    animation: fadeIn 0.3s ease;
+    /* 
+        Animazione quando la task viene aggiunta
+        fadeIn: definita sotto con @keyframes
+    */
+}
+
+/* 
+   ============================================
+   ANIMAZIONE DI ENTRATA
+   ============================================
+*/
+@keyframes fadeIn {
+    /* 
+        @keyframes = definisce un'animazione
+        fadeIn: nome dell'animazione
+    */
+    from { 
+        opacity: 0; 
+        transform: translateY(10px); 
+        /* 
+            Stato iniziale:
+            - Trasparente (opacity: 0)
+            - Spostata di 10px in basso
+        */
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+        /* 
+            Stato finale:
+            - Visibile (opacity: 1)
+            - Posizione normale
+        */
+    }
+}
+
+.task-item:hover {
+    border-color: var(--primary-color);
+    /* Bordo blu al hover */
+    
+    transform: translateX(5px);
+    /* 
+        translateX(5px): sposta di 5px a destra
+        Effetto interattivo "evidenzia"
+    */
+    
+    box-shadow: var(--shadow);
+    /* Aggiunge ombra */
+}
+
+.task-item.completed {
+    /* 
+        .completed = quando la task è segnata come completata
+        JavaScript aggiunge questa classe
+    */
+    opacity: 0.7;
+    /* Leggermente trasparente */
+    
+    background-color: var(--background-color);
+    /* Sfondo grigio chiaro (meno enfasi) */
+}
+
+/* 
+   ============================================
+   CHECKBOX PERSONALIZZATA
+   ============================================
+*/
+.task-checkbox {
+    width: 24px;
+    height: 24px;
+    /* Dimensioni quadrate */
+    
+    border: 2px solid var(--border-color);
+    /* Bordo */
+    
+    border-radius: 6px;
+    /* Angoli leggermente arrotondati */
+    
+    cursor: pointer;
+    /* Manina al passaggio */
+    
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Centra l'icona del check */
+    
+    flex-shrink: 0;
+    /* 
+        flex-shrink: 0 = non si restringe mai
+        Mantiene le dimensioni 24×24 anche se lo spazio è poco
+    */
+    
+    transition: var(--transition);
+    /* Animazione */
+}
+
+.task-checkbox.checked {
+    /* Quando la task è completata */
+    background-color: var(--success-color);
+    /* Sfondo verde */
+    
+    border-color: var(--success-color);
+    /* Bordo verde */
+    
+    color: white;
+    /* Icona check bianca */
+}
+
+/* 
+   ============================================
+   TESTO DELLA TASK
+   ============================================
+*/
+.task-text {
+    flex: 1;
+    /* Occupa tutto lo spazio disponibile */
+    
+    font-size: 1.1rem;
+    /* Leggermente più grande */
+    
+    transition: var(--transition);
+    /* Animazione per il line-through */
+    
+    cursor: pointer;
+    /* Manina (cliccabile per completare) */
+    
+    user-select: none;
+    /* 
+        user-select: none = testo non selezionabile
+        Previene selezione accidentale col doppio click
+    */
+}
+
+.task-item.completed .task-text {
+    /* 
+        Selettore annidato: .task-text dentro .task-item.completed
+        Quando la task è completata
+    */
+    text-decoration: line-through;
+    /* 
+        line-through: barrato
+        Convenzione universale per "completato"
+    */
+    
+    color: var(--text-secondary);
+    /* Colore secondario (meno enfasi) */
+}
+
+/* 
+   ============================================
+   AZIONI TASK (modifica/elimina)
+   ============================================
+*/
+.task-actions {
+    display: flex;
+    /* Bottoni affiancati */
+    
+    gap: 10px;
+    /* Spazio tra bottoni */
+    
+    opacity: 0;
+    /* 
+        Invisibile di default
+        Compare solo al hover della task
+    */
+    
+    transition: var(--transition);
+    /* Animazione per apparizione */
+}
+
+.task-item:hover .task-actions {
+    /* 
+        Quando .task-item è in hover, mostra .task-actions
+        Selettore annidato
+    */
+    opacity: 1;
+    /* Visibile */
+}
+
+.task-btn {
+    width: 36px;
+    height: 36px;
+    /* Dimensioni quadrate (per essere tondi/tappi) */
+    
+    border-radius: 8px;
+    /* Angoli arrotondati */
+    
+    border: none;
+    /* Nessun bordo */
+    
+    cursor: pointer;
+    /* Manina */
+    
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Centra l'icona */
+    
+    transition: var(--transition);
+    /* Animazione */
+    
+    background-color: transparent;
+    /* Sfondo trasparente di default */
+}
+
+.edit-btn {
+    color: var(--warning-color);
+    /* Icona arancione */
+}
+
+.edit-btn:hover {
+    background-color: rgba(245, 158, 11, 0.1);
+    /* 
+        Sfondo arancione molto chiaro al hover
+        rgba(245,158,11,0.1): warning-color al 10% opacità
+    */
+}
+
+.delete-btn {
+    color: var(--danger-color);
+    /* Icona rossa */
+}
+
+.delete-btn:hover {
+    background-color: rgba(239, 68, 68, 0.1);
+    /* Sfondo rosso molto chiaro al hover */
+}
+
+/* 
+   ============================================
+   STATO VUOTO (nessuna task)
+   ============================================
+*/
+.empty-state {
+    text-align: center;
+    /* Centra tutto */
+    
+    padding: 60px 20px;
+    /* Molto spazio (per enfasi sul vuoto) */
+    
+    color: var(--text-secondary);
+    /* Colore secondario */
+}
+
+.empty-state i {
+    font-size: 4rem;
+    /* Icona molto grande */
+    
+    margin-bottom: 20px;
+    /* Spazio sotto l'icona */
+    
+    color: var(--border-color);
+    /* Colore bordo (molto chiaro) */
+}
+
+.empty-state h3 {
+    font-size: 1.8rem;
+    /* Titolo grande */
+    
+    margin-bottom: 10px;
+    /* Spazio sotto */
+    
+    color: var(--text-secondary);
+    /* Colore secondario */
+}
+
+/* 
+   ============================================
+   AZIONI DI MASSA
+   ============================================
+*/
+.bulk-actions {
+    display: flex;
+    /* Bottoni affiancati */
+    
+    gap: 15px;
+    /* Spazio tra bottoni */
+    
+    justify-content: center;
+    /* Centra orizzontalmente */
+    
+    margin-bottom: 30px;
+    /* Spazio sotto */
+    
+    flex-wrap: wrap;
+    /* Va a capo su mobile */
+}
+
+.btn-secondary {
+    padding: 12px 24px;
+    /* Stessa dimensione dei filtri */
+    
+    background-color: var(--background-color);
+    /* Sfondo grigio chiaro */
+    
+    border: 2px solid var(--border-color);
+    /* Bordo */
+    
+    border-radius: 10px;
+    /* Angoli arrotondati */
+    
+    color: var(--text-color);
+    /* Colore testo normale */
+    
+    font-family: 'Poppins', sans-serif;
+    /* Font consistente */
+    
+    font-size: 1rem;
+    /* Dimensione normale */
+    
+    cursor: pointer;
+    /* Manina */
+    
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    /* Icona + testo */
+    
+    transition: var(--transition);
+    /* Animazione */
+}
+
+.btn-secondary:hover {
+    background-color: var(--danger-color);
+    /* Sfondo rosso al hover */
+    
+    color: white;
+    /* Testo bianco */
+    
+    border-color: var(--danger-color);
+    /* Bordo rosso */
+    
+    transform: translateY(-2px);
+    /* Solleva */
+}
+
+/* 
+   ============================================
+   ISTRUZIONI
+   ============================================
+*/
+.instructions {
+    background-color: var(--background-color);
+    /* Sfondo grigio chiaro */
+    
+    padding: 20px;
+    /* Spazio interno */
+    
+    border-radius: 15px;
+    /* Angoli arrotondati */
+    
+    margin-bottom: 30px;
+    /* Spazio sotto */
+    
+    border-left: 4px solid var(--primary-color);
+    /* 
+        Bordo sinistro spesso 4px
+        Evidenzia come "box informativo"
+    */
+}
+
+.instructions h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    /* Icona + testo */
+    
+    margin-bottom: 15px;
+    /* Spazio sotto */
+    
+    color: var(--primary-color);
+    /* Colore primario */
+}
+
+.instructions ul {
+    list-style: none;
+    /* Rimuove pallini default */
+    
+    display: grid;
+    /* Grid per layout a griglia */
+    
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    /* 
+        repeat(auto-fit, minmax(200px, 1fr)):
+        - auto-fit: crea tante colonne quante ne entrano
+        - minmax(200px, 1fr): ogni colonna minima 200px, massima 1fr
+        - Si adatta automaticamente alla larghezza
+    */
+    
+    gap: 15px;
+    /* Spazio tra righe e colonne */
+}
+
+.instructions li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    /* Icona/key + testo */
+}
+
+.key {
+    background-color: var(--surface-color);
+    /* Sfondo bianco */
+    
+    padding: 4px 10px;
+    /* Spazio interno */
+    
+    border-radius: 6px;
+    /* Angoli arrotondati */
+    
+    font-weight: 600;
+    /* Semi-bold */
+    
+    color: var(--primary-color);
+    /* Colore primario */
+    
+    border: 1px solid var(--border-color);
+    /* Bordo sottile */
+    
+    font-size: 0.9rem;
+    /* Piccolo */
+}
+
+/* 
+   ============================================
+   FOOTER
+   ============================================
+*/
+.app-footer {
+    text-align: center;
+    /* Centra tutto */
+    
+    padding-top: 20px;
+    /* Spazio sopra */
+    
+    border-top: 2px solid var(--border-color);
+    /* Linea separatrice sopra */
+    
+    color: var(--text-secondary);
+    /* Colore secondario */
+    
+    font-size: 0.9rem;
+    /* Piccolo */
+}
+
+.footer-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    /* Icona + testo centrati */
+    
+    margin-top: 10px;
+    /* Spazio sopra */
+}
+
+/* 
+   ============================================
+   MODAL (finestra popup)
+   ============================================
+*/
+.modal {
+    display: none;
+    /* 
+        Nascosto di default
+        JavaScript cambierà in display: flex quando serve
+    */
+    
+    position: fixed;
+    /* 
+        fixed: posizione fissa rispetto alla viewport
+        Non si muove con lo scroll
+    */
+    
+    top: 0;
+    left: 0;
+    /* Angolo in alto a sinistra */
+    
+    width: 100%;
+    height: 100%;
+    /* Copre TUTTA la finestra */
+    
+    background-color: rgba(0, 0, 0, 0.5);
+    /* 
+        Sfondo nero semi-trasparente
+        rgba(0,0,0,0.5): nero al 50% opacità
+        Crea effetto "overlay" (sovrapposizione)
+    */
+    
+    z-index: 1000;
+    /* 
+        z-index: 1000 = molto alto
+        Sta sopra a TUTTI gli altri elementi
+    */
+    
+    align-items: center;
+    justify-content: center;
+    /* 
+        Centra il modal verticalmente e orizzontalmente
+        Flexbox sul modal stesso
+    */
+}
+
+.modal-content {
+    background-color: var(--surface-color);
+    /* Sfondo bianco */
+    
+    padding: 30px;
+    /* Spazio interno */
+    
+    border-radius: 15px;
+    /* Angoli arrotondati */
+    
+    width: 90%;
+    /* 
+        90% della larghezza disponibile
+        Lascia spazio ai lati su mobile
+    */
+    
+    max-width: 500px;
+    /* Massimo 500px su desktop */
+    
+    box-shadow: var(--shadow-lg);
+    /* Ombra grande */
+}
+
+.modal-content h2 {
+    margin-bottom: 20px;
+    /* Spazio sotto */
+    
+    color: var(--primary-color);
+    /* Colore primario */
+    
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    /* Icona + testo */
+}
+
+#edit-task-input {
+    width: 100%;
+    /* Larghezza piena del contenitore */
+    
+    padding: 15px;
+    /* Spazio interno */
+    
+    border: 2px solid var(--border-color);
+    /* Bordo */
+    
+    border-radius: 10px;
+    /* Angoli arrotondati */
+    
+    font-size: 1.1rem;
+    /* Leggermente più grande */
+    
+    margin-bottom: 20px;
+    /* Spazio sotto */
+    
+    font-family: 'Poppins', sans-serif;
+    /* Font consistente */
+}
+
+#edit-task-input:focus {
+    outline: none;
+    /* Rimuove outline default */
+    
+    border-color: var(--primary-color);
+    /* Bordo blu in focus */
+}
+
+.modal-actions {
+    display: flex;
+    /* Bottoni affiancati */
+    
+    gap: 15px;
+    /* Spazio tra bottoni */
+    
+    justify-content: flex-end;
+    /* Allinea a destra */
+}
+
+.btn-primary {
+    padding: 12px 24px;
+    /* Stessa dimensione altri bottoni */
+    
+    background-color: var(--primary-color);
+    /* Sfondo blu */
+    
+    color: white;
+    /* Testo bianco */
+    
+    border: none;
+    /* Nessun bordo */
+    
+    border-radius: 10px;
+    /* Angoli arrotondati */
+    
+    font-family: 'Poppins', sans-serif;
+    /* Font consistente */
+    
+    font-size: 1rem;
+    /* Dimensione normale */
+    
+    cursor: pointer;
+    /* Manina */
+    
+    transition: var(--transition);
+    /* Animazione */
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-dark);
+    /* Blu più scuro al hover */
+    
+    transform: translateY(-2px);
+    /* Solleva */
+}
+
+/* 
+   ============================================
+   MEDIA QUERIES (RESPONSIVE DESIGN)
+   ============================================
+*/
+
+/* Tablet (768px e meno) */
+@media (max-width: 768px) {
+    /* 
+        @media = regola condizionale
+        max-width: 768px = applica questi stili quando la finestra è ≤ 768px
+        Tipicamente tablet in verticale e smartphone grandi
+    */
+    
+    .container {
+        padding: 20px;
+        /* Meno padding su schermi piccoli */
+        margin: 10px;
+        /* Meno margine */
+    }
+    
+    .app-header h1 {
+        font-size: 2rem;
+        /* Titolo più piccolo */
+        flex-direction: column;
+        /* Icona sopra, testo sotto */
+        gap: 10px;
+    }
+    
+    .stats-bar {
+        grid-template-columns: 1fr;
+        /* Una colonna invece di tre (impilate) */
+        gap: 10px;
+    }
+    
+    .input-group {
+        flex-direction: column;
+        /* Input sopra, bottone sotto (non affiancati) */
+    }
+    
+    .btn-add {
+        justify-content: center;
+        /* Centra icona e testo nel bottone */
+    }
+    
+    .instructions ul {
+        grid-template-columns: 1fr;
+        /* Una colonna per le istruzioni */
+    }
+    
+    .bulk-actions {
+        flex-direction: column;
+        /* Bottoni impilati */
+    }
+    
+    .task-actions {
+        opacity: 1;
+        /* 
+            Azioni sempre visibili su mobile
+            Su mobile non c'è hover, quindi devono essere sempre visibili
+        */
+    }
+}
+
+/* Smartphone piccoli (480px e meno) */
+@media (max-width: 480px) {
+    /* Smartphone in verticale */
+    
+    .filters {
+        flex-direction: column;
+        /* Filtri impilati */
+    }
+    
+    .filter-btn {
+        justify-content: center;
+        /* Centra testo nei bottoni filtro */
+    }
+    
+    .modal-content {
+        padding: 20px;
+        /* Meno padding nel modal */
+        margin: 20px;
+        /* Margine ai lati */
+    }
+    
+    .modal-actions {
+        flex-direction: column;
+        /* Bottoni modal impilati */
+    }
+    
+    .btn-primary, .btn-secondary {
+        width: 100%;
+        /* Bottoni a larghezza piena */
+        justify-content: center;
+        /* Centra contenuto */
+    }
+}

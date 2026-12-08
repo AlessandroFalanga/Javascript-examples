@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calcolatrice Scientifica</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="calculator-container">
+        <!-- Header -->
+        <header class="calc-header">
+            <h1><i class="fas fa-calculator"></i> Calcolatrice</h1>
+            <div class="calc-mode">
+                <span class="mode-btn active" data-mode="basic">Base</span>
+                <span class="mode-btn" data-mode="scientific">Scientifica</span>
+            </div>
+        </header>
+
+        <!-- Display e storico -->
+        <div class="display-container">
+            <div class="history" id="history">
+                <!-- Lo storico delle operazioni apparirà qui -->
+            </div>
+            <div class="display" id="display">
+                <span class="current-operation" id="current-operation">0</span>
+            </div>
+            <div class="display-meta">
+                <span class="memory-indicator" id="memory-indicator">
+                    <i class="fas fa-memory"></i> M
+                </span>
+                <span class="angle-mode" id="angle-mode">DEG</span>
+            </div>
+        </div>
+
+        <!-- Tastiera calcolatrice -->
+        <div class="keypad">
+            <!-- Prima riga: Funzioni speciali -->
+            <div class="row">
+                <button class="btn func" data-action="mc" title="Memory Clear">
+                    MC
+                </button>
+                <button class="btn func" data-action="mr" title="Memory Recall">
+                    MR
+                </button>
+                <button class="btn func" data-action="m-plus" title="Memory Add">
+                    M+
+                </button>
+                <button class="btn func" data-action="m-minus" title="Memory Subtract">
+                    M-
+                </button>
+                <button class="btn func" data-action="clear-entry" title="Clear Entry">
+                    CE
+                </button>
+                <button class="btn func" data-action="clear" title="Clear All">
+                    C
+                </button>
+                <button class="btn func" data-action="backspace" title="Backspace">
+                    <i class="fas fa-backspace"></i>
+                </button>
+            </div>
+
+            <!-- Seconda riga: Operatori e parentesi -->
+            <div class="row">
+                <button class="btn operator" data-action="parenthesis" data-value="(">
+                    (
+                </button>
+                <button class="btn operator" data-action="parenthesis" data-value=")">
+                    )
+                </button>
+                <button class="btn operator" data-action="percentage">
+                    %
+                </button>
+                <button class="btn operator" data-action="divide">
+                    ÷
+                </button>
+            </div>
+
+            <!-- Terza riga: Numeri 7-9 e moltiplicazione -->
+            <div class="row">
+                <button class="btn number" data-value="7">
+                    7
+                </button>
+                <button class="btn number" data-value="8">
+                    8
+                </button>
+                <button class="btn number" data-value="9">
+                    9
+                </button>
+                <button class="btn operator" data-action="multiply">
+                    ×
+                </button>
+            </div>
+
+            <!-- Quarta riga: Numeri 4-6 e sottrazione -->
+            <div class="row">
+                <button class="btn number" data-value="4">
+                    4
+                </button>
+                <button class="btn number" data-value="5">
+                    5
+                </button>
+                <button class="btn number" data-value="6">
+                    6
+                </button>
+                <button class="btn operator" data-action="subtract">
+                    -
+                </button>
+            </div>
+
+            <!-- Quinta riga: Numeri 1-3 e addizione -->
+            <div class="row">
+                <button class="btn number" data-value="1">
+                    1
+                </button>
+                <button class="btn number" data-value="2">
+                    2
+                </button>
+                <button class="btn number" data-value="3">
+                    3
+                </button>
+                <button class="btn operator" data-action="add">
+                    +
+                </button>
+            </div>
+
+            <!-- Sesta riga: Zero, decimale, uguale -->
+            <div class="row">
+                <button class="btn number wide" data-value="0">
+                    0
+                </button>
+                <button class="btn number" data-action="decimal">
+                    .
+                </button>
+                <button class="btn equals" data-action="equals">
+                    =
+                </button>
+            </div>
+
+            <!-- Settima riga: Funzioni scientifiche (nascoste di default) -->
+            <div class="row scientific-functions" id="scientific-functions">
+                <button class="btn sci-func" data-action="sqrt">
+                    √
+                </button>
+                <button class="btn sci-func" data-action="power" data-value="2">
+                    x²
+                </button>
+                <button class="btn sci-func" data-action="power" data-value="3">
+                    x³
+                </button>
+                <button class="btn sci-func" data-action="inverse">
+                    1/x
+                </button>
+                <button class="btn sci-func" data-action="sin">
+                    sin
+                </button>
+                <button class="btn sci-func" data-action="cos">
+                    cos
+                </button>
+                <button class="btn sci-func" data-action="tan">
+                    tan
+                </button>
+                <button class="btn sci-func" data-action="log">
+                    log
+                </button>
+                <button class="btn sci-func" data-action="ln">
+                    ln
+                </button>
+                <button class="btn sci-func" data-action="pi">
+                    π
+                </button>
+                <button class="btn sci-func" data-action="e">
+                    e
+                </button>
+                <button class="btn sci-func" data-action="factorial">
+                    x!
+                </button>
+            </div>
+        </div>
+
+        <!-- Informazioni e istruzioni -->
+        <div class="calculator-info">
+            <div class="info-section">
+                <h3><i class="fas fa-keyboard"></i> Tastiera Supportata</h3>
+                <p>Usa la tastiera per operazioni veloci:</p>
+                <div class="keyboard-shortcuts">
+                    <div class="shortcut">
+                        <kbd>0-9</kbd><span>Numeri</span>
+                    </div>
+                    <div class="shortcut">
+                        <kbd>+ - * /</kbd><span>Operatori</span>
+                    </div>
+                    <div class="shortcut">
+                        <kbd>.</kbd><span>Decimale</span>
+                    </div>
+                    <div class="shortcut">
+                        <kbd>Enter</kbd><span>Uguale</span>
+                    </div>
+                    <div class="shortcut">
+                        <kbd>Esc</kbd><span>Cancella</span>
+                    </div>
+                    <div class="shortcut">
+                        <kbd>Backspace</kbd><span>Indietro</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3><i class="fas fa-history"></i> Cronologia</h3>
+                <div class="history-controls">
+                    <button class="btn-small" id="clear-history">
+                        <i class="fas fa-trash"></i> Pulisci Cronologia
+                    </button>
+                    <button class="btn-small" id="toggle-history">
+                        <i class="fas fa-eye"></i> Mostra/Nascondi
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="calc-footer">
+            <p>Calcolatrice v1.0 | Supporta operazioni complesse e parentesi</p>
+            <p class="footer-note">
+                <i class="fas fa-exclamation-circle"></i>
+                Attenzione: Divisione per zero non permessa
+            </p>
+        </footer>
+    </div>
+
+    <!-- Modal per errori -->
+    <div id="error-modal" class="modal">
+        <div class="modal-content error-modal">
+            <h2><i class="fas fa-exclamation-triangle"></i> Errore</h2>
+            <p id="error-message">Si è verificato un errore</p>
+            <button id="error-ok" class="btn-primary">OK</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

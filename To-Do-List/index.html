@@ -1,0 +1,321 @@
+<!-- Dichiarazione HTML5 -->
+<!DOCTYPE html>
+<!-- 
+   Tutti i documenti HTML iniziano con <!DOCTYPE html>
+   Dice al browser: "Questo è HTML5, interpretalo correttamente"
+-->
+
+<html lang="it">
+<!-- 
+   Tag radice del documento, contiene TUTTO
+   lang="it": attributo che specifica la lingua italiana
+   Importante per: screen reader, traduzione automatica, SEO
+-->
+
+<head>
+    <!-- 
+        HEAD: Sezione INVISIBILE all'utente (tranne il titolo)
+        Contiene metadati, collegamenti a CSS, titolo pagina
+    -->
+    
+    <meta charset="UTF-8">
+    <!-- 
+        Specifica la codifica caratteri (UTF-8 = Universal Text Format 8-bit)
+        Supporta tutti i caratteri internazionali (accenti, emoji, etc.)
+        SENZA questo: è, à, ù potrebbero apparire come �
+    -->
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 
+        VIEWPORT: fondamentale per responsive design
+        width=device-width: usa la larghezza del dispositivo (mobile/tablet/desktop)
+        initial-scale=1.0: zoom iniziale al 100% (nessuno zoom)
+        Senza questo: sito potrebbe essere minuscolo su mobile
+    -->
+    
+    <title>Todo List - Gestione Task</title>
+    <!-- 
+        Titolo della pagina (visibile sulla tab del browser)
+        Importante per: bookmark, SEO, quando si cerca su Google
+    -->
+    
+    <link rel="stylesheet" href="style.css">
+    <!-- 
+        COLLEGAMENTO al file CSS esterno
+        rel="stylesheet": dice "questo è un foglio di stile"
+        href="style.css": percorso del file CSS (nella stessa cartella)
+        Tutto lo STILE (colori, layout, animazioni) è in questo file
+    -->
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 
+        COLLEGAMENTO a FontAwesome (CDN = Content Delivery Network)
+        Libreria di ICONE (oltre 2000 icone gratuite)
+        Permette di usare: <i class="fas fa-check"></i> per un'icona ✓
+        Viene caricata da internet, non dai nostri file
+    -->
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- 
+        COLLEGAMENTO a Google Fonts
+        Importa il font "Poppins" con vari pesi (300, 400, 500, 600)
+        display=swap: carica il font senza bloccare il rendering della pagina
+    -->
+</head>
+
+<body>
+    <!-- 
+        BODY: Contenuto VISIBILE della pagina
+        Tutto quello che l'utente vede va qui dentro
+    -->
+    
+    <div class="container">
+        <!-- 
+            DIV: contenitore generico (divisione)
+            class="container": classe CSS che limita la larghezza massima e centra il contenuto
+            Tutta l'app è dentro questo container per un layout pulito
+        -->
+        
+        <!-- ============================================ -->
+        <!-- HEADER - Intestazione applicazione -->
+        <!-- ============================================ -->
+        <header class="app-header">
+            <!-- 
+                HEADER: elemento semantico per intestazione
+                Migliore di <div class="header"> perché dà significato al codice
+            -->
+            <h1><i class="fas fa-tasks"></i> La Mia Todo List</h1>
+            <!-- 
+                H1: Heading di livello 1 (titolo principale)
+                <i class="fas fa-tasks"></i>: icona FontAwesome (lista di task)
+                SOLO UN H1 per pagina (regola SEO e accessibilità)
+            -->
+            
+            <p class="subtitle">Organizza le tue attività giornaliere</p>
+            <!-- 
+                P: paragrafo di testo
+                class="subtitle": classe per stile specifico (testo più piccolo/secondario)
+            -->
+        </header>
+
+        <!-- ============================================ -->
+        <!-- STATISTICHE - Contatori task -->
+        <!-- ============================================ -->
+        <div class="stats-bar">
+            <!-- 
+                DIV contenitore per le statistiche
+                class="stats-bar": stilerà come una barra orizzontale con 3 colonne
+            -->
+            <div class="stat">
+                <!-- Primo contatore -->
+                <span class="stat-number" id="total-tasks">0</span>
+                <!-- 
+                    SPAN: elemento inline (non va a capo)
+                    id="total-tasks": identificatore UNICO che JavaScript userà
+                    Il numero verrà aggiornato dinamicamente
+                -->
+                <span class="stat-label">Task Totali</span>
+                <!-- Etichetta sotto il numero -->
+            </div>
+            
+            <div class="stat">
+                <!-- Secondo contatore -->
+                <span class="stat-number" id="completed-tasks">0</span>
+                <span class="stat-label">Completate</span>
+            </div>
+            
+            <div class="stat">
+                <!-- Terzo contatore -->
+                <span class="stat-number" id="pending-tasks">0</span>
+                <span class="stat-label">In sospeso</span>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- INPUT - Aggiungi nuova task -->
+        <!-- ============================================ -->
+        <div class="input-section">
+            <!-- Sezione dedicata all'input -->
+            <div class="input-group">
+                <!-- Gruppo input + bottone affiancati -->
+                <input type="text" 
+                       id="new-task-input" 
+                       placeholder="Cosa devi fare oggi?" 
+                       autocomplete="off">
+                <!-- 
+                    INPUT: campo di input testuale
+                    type="text": accetta testo
+                    id="new-task-input": identificatore per JavaScript
+                    placeholder: testo grigio di suggerimento dentro l'input
+                    autocomplete="off": disabilita suggerimenti del browser
+                -->
+                
+                <button id="add-task-btn" class="btn-add">
+                    <i class="fas fa-plus"></i> Aggiungi
+                </button>
+                <!-- 
+                    BUTTON: elemento cliccabile
+                    id="add-task-btn": identificatore per JavaScript
+                    class="btn-add": classe per stile CSS (bottone blu)
+                    <i class="fas fa-plus"></i>: icona "+" di FontAwesome
+                -->
+            </div>
+            
+            <div class="input-hint">
+                <i class="fas fa-lightbulb"></i> Premi Invio per aggiungere rapidamente
+            </div>
+            <!-- Suggerimento per l'utente -->
+        </div>
+
+        <!-- ============================================ -->
+        <!-- FILTRI - Visualizza task per stato -->
+        <!-- ============================================ -->
+        <div class="filters">
+            <!-- 
+                Contenitore per i bottoni filtro
+                data-filter: attributo personalizzato che JavaScript leggerà
+            -->
+            <button class="filter-btn active" data-filter="all">
+                <!-- 
+                    data-filter="all": attributo dati (non standard HTML)
+                    JavaScript lo leggerà per sapere quale filtro applicare
+                    class="active": questo bottone è selezionato di default
+                -->
+                <i class="fas fa-list"></i> Tutte
+            </button>
+            
+            <button class="filter-btn" data-filter="active">
+                <i class="fas fa-clock"></i> Attive
+            </button>
+            
+            <button class="filter-btn" data-filter="completed">
+                <i class="fas fa-check-circle"></i> Completate
+            </button>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- LISTA TASK - Elenco delle attività -->
+        <!-- ============================================ -->
+        <div class="tasks-container">
+            <!-- Contenitore per la lista con scroll -->
+            <ul id="tasks-list" class="tasks-list">
+                <!-- 
+                    UL: Unordered List (lista non ordinata, con pallini)
+                    id="tasks-list": identificatore per JavaScript
+                    Le task verranno INSERITE QUI dinamicamente via JavaScript
+                -->
+                
+                <!-- Stato vuoto (visibile quando non ci sono task) -->
+                <li class="empty-state" id="empty-state">
+                    <!-- 
+                        LI: List Item (elemento della lista)
+                        Visibile SOLO quando la lista è vuota
+                    -->
+                    <i class="fas fa-clipboard-list"></i>
+                    <h3>Nessun task ancora</h3>
+                    <p>Aggiungi la tua prima task usando il campo sopra!</p>
+                </li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- AZIONI DI MASSA - Operazioni su più task -->
+        <!-- ============================================ -->
+        <div class="bulk-actions">
+            <!-- Contenitore per bottoni azioni di massa -->
+            <button id="clear-completed" class="btn-secondary">
+                <i class="fas fa-trash"></i> Elimina completate
+            </button>
+            
+            <button id="clear-all" class="btn-secondary">
+                <i class="fas fa-broom"></i> Elimina tutte
+            </button>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ISTRUZIONI - Come usare l'app -->
+        <!-- ============================================ -->
+        <div class="instructions">
+            <!-- Box informativo con istruzioni -->
+            <h3><i class="fas fa-info-circle"></i> Come usare:</h3>
+            <!-- Titolo con icona informativa -->
+            
+            <ul>
+                <!-- Lista di istruzioni -->
+                <li><span class="key">Click</span> sul task per segnarlo come completato</li>
+                <!-- 
+                    <span class="key">: stilerà come un tasto di tastiera
+                    Utile per indicazioni visive
+                -->
+                <li><span class="key">Doppio click</span> per modificare il testo</li>
+                <li><span class="key">X</span> per eliminare un task</li>
+                <li><span class="key">Drag</span> per riordinare (opzionale)</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- FOOTER - Informazioni finali -->
+        <!-- ============================================ -->
+        <footer class="app-footer">
+            <!-- 
+                FOOTER: elemento semantico per piè di pagina
+                Di solito contiene info copyright, contatti, etc.
+            -->
+            <p>Task salvate automaticamente nel tuo browser</p>
+            <!-- Messaggio informativo -->
+            
+            <p class="footer-note">
+                <i class="fas fa-sync-alt"></i> 
+                <span id="last-saved">Ultimo salvataggio: --:--</span>
+            </p>
+            <!-- 
+                id="last-saved": verrà aggiornato da JavaScript
+                Mostrerà l'ora dell'ultimo salvataggio automatico
+            -->
+        </footer>
+    </div>
+    <!-- FINE del .container -->
+
+    <!-- ============================================ -->
+    <!-- MODAL - Finestra modifica task (INVISIBILE) -->
+    <!-- ============================================ -->
+    <div id="edit-modal" class="modal">
+        <!-- 
+            MODAL: finestra popup sovrapposta al contenuto
+            display: none di default (CSS), JavaScript la mostrerà
+        -->
+        <div class="modal-content">
+            <!-- Contenuto interno del modal -->
+            <h2><i class="fas fa-edit"></i> Modifica Task</h2>
+            
+            <input type="text" id="edit-task-input" placeholder="Modifica il testo del task...">
+            <!-- 
+                Campo per modificare il testo della task
+                JavaScript precompilerà il testo corrente qui
+            -->
+            
+            <div class="modal-actions">
+                <!-- Contenitore per i bottoni azione -->
+                <button id="save-edit-btn" class="btn-primary">Salva</button>
+                <!-- Bottone primario (blu) -->
+                
+                <button id="cancel-edit-btn" class="btn-secondary">Annulla</button>
+                <!-- Bottone secondario (grigio) -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- JAVASCRIPT - Logica dell'applicazione -->
+    <!-- ============================================ -->
+    <script src="script.js"></script>
+    <!-- 
+        COLLEGAMENTO al file JavaScript
+        Posizionato alla FINE del body per:
+        1. Non bloccare il caricamento della pagina
+        2. Tutti gli elementi HTML sono già caricati quando lo script esegue
+        3. Miglior performance
+    -->
+</body>
+</html>
+<!-- FINE del documento HTML -->

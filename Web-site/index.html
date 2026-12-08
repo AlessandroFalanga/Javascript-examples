@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPA Flow · routing & transizioni</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: #f8fafc;
+            min-height: 100vh;
+        }
+
+        /* NAVBAR con link stile moderno */
+        .navbar {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.6rem;
+            background: linear-gradient(145deg, #2563eb, #7c3aed);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .nav-item {
+            padding: 0.7rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #334155;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: #eef2ff;
+            border-color: #a5b4fc;
+            color: #1e3a8a;
+        }
+
+        .nav-item.active {
+            background: #2563eb;
+            color: white;
+            box-shadow: 0 8px 16px -6px #3b82f6;
+        }
+
+        /* CONTAINER DINAMICO principale con transizioni */
+        .app-container {
+            max-width: 1000px;
+            margin: 2.5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Wrapper per le pagine con effetto fade/translate */
+        .page-wrapper {
+            position: relative;
+            width: 100%;
+            min-height: 60vh;
+        }
+
+        .page {
+            background: white;
+            border-radius: 48px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 40px -15px rgba(0,20,50,0.1), 0 0 0 1px rgba(0,0,0,0.02);
+            width: 100%;
+            border: 1px solid #ffffff50;
+            backdrop-filter: blur(4px);
+            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.15, 0.85, 0.35, 1);
+        }
+
+        /* classi per le transizioni */
+        .page-enter {
+            opacity: 0;
+            transform: translateY(30px) scale(0.97);
+        }
+
+        .page-enter-active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .page-exit {
+            opacity: 0;
+            transform: translateY(-20px) scale(0.97);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            pointer-events: none;
+        }
+
+        /* stili per i contenuti delle pagine (esempi) */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .feature-card {
+            background: #f1f5f9;
+            border-radius: 32px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            transition: 0.2s;
+            border: 1px solid white;
+        }
+
+        .feature-card:hover {
+            background: #e6edf8;
+            transform: translateY(-6px);
+        }
+
+        .feature-card i {
+            font-size: 2.5rem;
+            color: #2563eb;
+            margin-bottom: 1rem;
+        }
+
+        .skeleton-loader {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 30px;
+            min-height: 300px;
+            width: 100%;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .loader-text {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            gap: 12px;
+            color: #4b5563;
+        }
+
+        .lazy-indicator {
+            background: #dbeafe;
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .page h2 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(145deg, #1e293b, #2d3b52);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .page .lead {
+            color: #475569;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            border-left: 5px solid #3b82f6;
+            padding-left: 1.5rem;
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .stat {
+            background: #f1f4f9;
+            border-radius: 32px;
+            padding: 1.5rem 2rem;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .debug-info {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        /* Stile per il caricamento asincrono */
+        .async-content {
+            opacity: 0;
+            animation: fadeIn 0.4s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar con link (History API) -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <span class="logo"><i class="fas fa-atom"></i> SPA·lab</span>
+            <div class="nav-links" id="navLinks">
+                <a href="/" data-path="/" class="nav-item" data-link>Home</a>
+                <a href="/dashboard" data-path="/dashboard" class="nav-item" data-link>Dashboard</a>
+                <a href="/progetti" data-path="/progetti" class="nav-item" data-link>Progetti</a>
+                <a href="/contatti" data-path="/contatti" class="nav-item" data-link>Contatti</a>
+                <a href="/settings" data-path="/settings" class="nav-item" data-link>Impostazioni</a>
+            </div>
+            <div><i class="fas fa-user-astronaut" style="color:#3b82f6; font-size:1.7rem;"></i></div>
+        </div>
+    </nav>
+
+    <!-- Container principale dove verranno iniettate le pagine -->
+    <div class="app-container">
+        <div class="page-wrapper" id="pageWrapper">
+            <!-- Il contenuto viene gestito dal router, mostriamo un loader iniziale -->
+            <div class="page page-enter" id="initialLoader" style="text-align:center; padding:4rem;">
+                <i class="fas fa-spinner fa-pulse fa-3x" style="color:#3b82f6;"></i>
+                <h3 style="margin-top:1rem; color:#475569;">Caricamento applicazione...</h3>
+            </div>
+        </div>
+        <div class="debug-info">
+            <i class="fas fa-code-branch"></i> routing client-side (History API) + lazy loading · transizioni fluide
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- ROUTER CUSTOM CON HISTORY API, TRANSIZIONI E LAZY LOADING ----------
+            
+            // Rotte configurate: ogni rotta ha path, nome, e una funzione di lazy loading
+            const routes = [
+                {
+                    path: '/',
+                    name: 'home',
+                    lazyLoad: () => new Promise(resolve => {
+                        setTimeout(() => {
+                            resolve(`
+                                <div class="lazy-indicator"><i class="fas fa-bolt"></i> caricato con lazy loading (home)</div>
+                                <h2>🏠 Home</h2>
+                                <div class="lead">Benvenuto nella Single Page Application con routing client-side.</div>
+                                <div class="card-grid">
+                                    <div class="feature-card"><i class="fas fa-rocket"></i><h3>Performance</h3><p>Transizioni fluide e lazy loading</p></div>
+                                    <div class="feature-card"><i class="fas fa-link"></i><h3>History API</h3><p>URL puliti senza hash</p></div>
+                                    <div class="feature-card"><i class="fas fa-magic"></i><h3>Transizioni</h3><p>Fade + translate</p></div>
+                                </div>
+                                <p>Questa è la pagina principale. Usa la navbar per navigare.</p>
+                            `);
+                        }, 400);
+                    })
+                },
+                {
+                    path: '/dashboard',
+                    name: 'dashboard',
+                    lazyLoad: () => new Promise(resolve => {
+                        setTimeout(() => {
+                            resolve(`
+                                <div class="lazy-indicator"><i class="fas fa-chart-line"></i> dashboard (lazy loaded)</div>
+                                <h2>📊 Dashboard</h2>
+                                <div class="lead">Statistiche e dati in tempo reale (mock).</div>
+                                <div class="stats-container">
+                                    <div class="stat"><h3>1,482</h3><p>utenti attivi</p></div>
+                                    <div class="stat"><h3>€ 12.4K</h3><p>ricavi</p></div>
+                                    <div class="stat"><h3>86%</h3><p>engagement</p></div>
+                                </div>
+                                <p>I dati sono aggiornati al ${new Date().toLocaleTimeString()}</p>
+                                <div style="background:#f0f3f9; border-radius:40px; padding:1.5rem; margin-top:1.5rem;">
+                                    <i class="fas fa-circle-nodes"></i> contenuto asincrono simulato.
+                                </div>
+                            `);
+                        }, 600);
+                    })
+                },
+                {
+                    path: '/progetti',
+                    name: 'progetti',
+                    lazyLoad: () => new Promise(resolve => {
+                        setTimeout(() => {
+                            resolve(`
+                                <div class="lazy-indicator"><i class="fas fa-code"></i> progetti (lazy)</div>
+                                <h2>📁 I nostri progetti</h2>
+                                <div class="card-grid">
+                                    <div class="feature-card"><i class="fas fa-paint-brush"></i><h3>Design system</h3><p>UI components</p></div>
+                                    <div class="feature-card"><i class="fas fa-database"></i><h3>API platform</h3><p>Backend mock</p></div>
+                                    <div class="feature-card"><i class="fas fa-cloud"></i><h3>Cloud native</h3><p>Deploy</p></div>
+                                    <div class="feature-card"><i class="fas fa-mobile"></i><h3>Mobile app</h3><p>React Native</p></div>
+                                </div>
+                                <p>Totale progetti attivi: <strong>12</strong> • completati: 7</p>
+                            `);
+                        }, 300);
+                    })
+                },
+                {
+                    path: '/contatti',
+                    name: 'contatti',
+                    lazyLoad: () => new Promise(resolve => {
+                        setTimeout(() => {
+                            resolve(`
+                                <div class="lazy-indicator"><i class="fas fa-address-card"></i> contatti</div>
+                                <h2>📞 Contatti</h2>
+                                <p>Puoi trovarci presso:</p>
+                                <div style="background:#eef2ff; border-radius:32px; padding:1.8rem; margin:1.5rem 0;">
+                                    <p><i class="fas fa-map-pin"></i> Via Roma 123, Milano</p>
+                                    <p><i class="fas fa-phone"></i> +39 02 12345678</p>
+                                    <p><i class="fas fa-envelope"></i> info@spalab.it</p>
+                                </div>
+                                <p>Orari: lun-ven 9:00-18:00</p>
+                            `);
+                        }, 200);
+                    })
+                },
+                {
+                    path: '/settings',
+                    name: 'settings',
+                    lazyLoad: () => new Promise(resolve => {
+                        setTimeout(() => {
+                            resolve(`
+                                <div class="lazy-indicator"><i class="fas fa-gear"></i> impostazioni (lazy)</div>
+                                <h2>⚙️ Impostazioni</h2>
+                                <div class="feature-card" style="text-align:left;">
+                                    <p><i class="fas fa-toggle-on" style="color:#2563eb;"></i> Notifiche: attive</p>
+                                    <p><i class="fas fa-moon"></i> Tema scuro: disattivato</p>
+                                    <p><i class="fas fa-globe"></i> Lingua: Italiano</p>
+                                    <p><i class="fas fa-lock"></i> Privacy: alta</p>
+                                </div>
+                                <p>Questa pagina è solo dimostrativa.</p>
+                            `);
+                        }, 500);
+                    })
+                }
+            ];
+
+            // Riferimenti DOM
+            const pageWrapper = document.getElementById('pageWrapper');
+            const navItems = document.querySelectorAll('.nav-item');
+            
+            // Stato corrente
+            let isTransitioning = false;
+            let currentPageElement = null;
+
+            // Helper per trovare una rotta in base al path
+            function matchRoute(path) {
+                const normalized = path.endsWith('/') && path !== '/' ? path.slice(0, -1) : path;
+                return routes.find(r => r.path === normalized) || routes.find(r => r.path === '/');
+            }
+
+            // Aggiorna classe active nella navbar
+            function updateActiveLink(path) {
+                navItems.forEach(item => {
+                    const itemPath = item.getAttribute('data-path');
+                    if (itemPath === path) {
+                        item.classList.add('active');
+                    } else {
+                        item.classList.remove('active');
+                    }
+                });
+            }
+
+            // Funzione principale di navigazione con transizioni
+            async function navigateTo(path, pushState = true) {
+                if (isTransitioning) return;
+                
+                const route = matchRoute(path);
+                if (!route) return;
+
+                // Aggiorna URL
+                if (pushState) {
+                    window.history.pushState({ path }, '', path);
+                }
+
+                updateActiveLink(route.path);
+                isTransitioning = true;
+
+                // GESTIONE TRANSIZIONE USCITA
+                if (currentPageElement) {
+                    currentPageElement.classList.add('page-exit');
+                    
+                    // Aspetta un po' prima di rimuovere la vecchia pagina
+                    setTimeout(() => {
+                        if (currentPageElement && currentPageElement.parentNode) {
+                            currentPageElement.remove();
+                        }
+                    }, 300);
+                }
+
+                // Mostra loader
+                const loaderDiv = document.createElement('div');
+                loaderDiv.className = 'page skeleton-loader';
+                loaderDiv.innerHTML = '<div class="loader-text"><i class="fas fa-spinner fa-pulse"></i> Caricamento in corso...</div>';
+                
+                // Pulisci e aggiungi loader
+                pageWrapper.innerHTML = '';
+                pageWrapper.appendChild(loaderDiv);
+
+                try {
+                    // LAZY LOADING: caricamento asincrono
+                    const contentHTML = await route.lazyLoad();
+                    
+                    // Crea nuova pagina con stato iniziale di entrata
+                    const newPage = document.createElement('div');
+                    newPage.className = 'page page-enter';
+                    newPage.innerHTML = contentHTML;
+                    
+                    // Sostituisci loader con nuova pagina
+                    pageWrapper.innerHTML = '';
+                    pageWrapper.appendChild(newPage);
+                    
+                    // Forza reflow per attivare transizione
+                    newPage.offsetHeight;
+                    
+                    // Attiva transizione di entrata
+                    newPage.classList.remove('page-enter');
+                    newPage.classList.add('page-enter-active');
+                    
+                    currentPageElement = newPage;
+                    
+                    // Fine transizione
+                    setTimeout(() => {
+                        isTransitioning = false;
+                    }, 400);
+                    
+                } catch (error) {
+                    console.error('Errore nel caricamento:', error);
+                    pageWrapper.innerHTML = '<div class="page" style="color:red; padding:3rem;">Errore di caricamento. Riprova.</div>';
+                    isTransitioning = false;
+                }
+            }
+
+            // INTERCETTAZIONE CLICK SU TUTTI I LINK CON DATA-LINK
+            document.addEventListener('click', function(e) {
+                // Cerca l'elemento cliccato che ha l'attributo data-link (potrebbe essere il link stesso o un figlio)
+                const link = e.target.closest('[data-link]');
+                if (!link) return;
+                
+                e.preventDefault();
+                
+                // Ottieni il path dall'attributo href o data-path
+                const path = link.getAttribute('href') || link.getAttribute('data-path');
+                console.log('Navigazione verso:', path); // Debug
+                
+                if (path) {
+                    navigateTo(path, true);
+                }
+            });
+
+            // Gestione pulsanti indietro/avanti
+            window.addEventListener('popstate', (event) => {
+                const path = window.location.pathname || '/';
+                navigateTo(path, false);
+            });
+
+            // Inizializzazione
+            async function initRouter() {
+                const initialPath = window.location.pathname || '/';
+                
+                // Verifica se la rotta esiste
+                const routeExists = routes.some(r => r.path === initialPath);
+                const targetPath = routeExists ? initialPath : '/';
+                
+                // Redirect se necessario
+                if (!routeExists && initialPath !== '/') {
+                    window.history.replaceState({}, '', '/');
+                }
+                
+                // Rimuovi loader iniziale
+                const initialLoader = document.getElementById('initialLoader');
+                if (initialLoader) initialLoader.remove();
+                
+                // Carica la pagina iniziale
+                await navigateTo(targetPath, false);
+            }
+
+            // Avvia l'applicazione
+            initRouter();
+
+        })();
+    </script>
+</body>
+</html>

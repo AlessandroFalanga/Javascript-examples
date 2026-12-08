@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatFlow · real-time mock</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1e2b3f 0%, #0f172a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        /* LAYOUT SPLIT-PANE COMPLESSO */
+        .chat-app {
+            width: 1300px;
+            max-width: 100%;
+            height: 85vh;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 42px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            overflow: hidden;
+        }
+
+        /* ========== SIDEBAR UTENTI ONLINE ========== */
+        .users-panel {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .users-header {
+            padding: 2rem 1.5rem 1.2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .users-header h2 {
+            color: white;
+            font-weight: 600;
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .users-header h2 i {
+            color: #38bdf8;
+            font-size: 1.4rem;
+        }
+
+        .online-count {
+            background: rgba(74, 222, 128, 0.15);
+            color: #86efac;
+            padding: 0.3rem 1rem;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-top: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .online-count::before {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: #4ade80;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 10px #4ade80;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        .users-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 1rem 1.5rem;
+            scrollbar-width: thin;
+            scrollbar-color: #3b4e6b #1e2a3a;
+        }
+
+        /* scroll personalizzato (webkit) */
+        .users-list::-webkit-scrollbar, .messages-container::-webkit-scrollbar {
+            width: 5px;
+        }
+        .users-list::-webkit-scrollbar-track, .messages-container::-webkit-scrollbar-track {
+            background: #1e2a3a;
+            border-radius: 20px;
+        }
+        .users-list::-webkit-scrollbar-thumb, .messages-container::-webkit-scrollbar-thumb {
+            background: #3b4e6b;
+            border-radius: 20px;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0.8rem 1rem;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.02);
+            margin-bottom: 0.5rem;
+            border: 1px solid transparent;
+            transition: 0.2s;
+            cursor: default;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .user-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(56, 189, 248, 0.3);
+            transform: translateX(6px);
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(145deg, #2563eb, #38bdf8);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: white;
+            box-shadow: 0 8px 18px -6px #00000066;
+            position: relative;
+        }
+
+        .user-status {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 12px;
+            height: 12px;
+            background: #4ade80;
+            border-radius: 50%;
+            border: 2px solid #0f172a;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        .user-last-seen {
+            font-size: 0.7rem;
+            color: #94a3b8;
+        }
+        .user-typing {
+            font-size: 0.7rem;
+            color: #38bdf8;
+            font-style: italic;
+            animation: blink 1.4s infinite;
+        }
+        @keyframes blink { 0% { opacity: 0.4; } 50% { opacity: 1; } }
+
+        /* ========== PANE PRINCIPALE CHAT ========== */
+        .chat-main {
+            display: flex;
+            flex-direction: column;
+            background: rgba(10, 18, 34, 0.7);
+            backdrop-filter: blur(12px);
+        }
+
+        .chat-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .current-room {
+            background: rgba(56, 189, 248, 0.15);
+            border-radius: 60px;
+            padding: 0.3rem 1.2rem;
+            font-size: 0.9rem;
+            border: 1px solid #38bdf8;
+            color: #b8e1ff;
+        }
+
+        /* LISTA MESSAGGI CON BUBBLE */
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            scroll-behavior: smooth;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            display: flex;
+            flex-direction: column;
+            animation: fadeInUp 0.2s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-bubble.sent {
+            align-self: flex-end;
+        }
+
+        .message-bubble.received {
+            align-self: flex-start;
+        }
+
+        .message-content {
+            padding: 0.9rem 1.4rem;
+            border-radius: 28px;
+            background: #2a3a52;
+            color: #eef2ff;
+            word-wrap: break-word;
+            line-height: 1.5;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        .sent .message-content {
+            background: linear-gradient(145deg, #2563eb, #3b82f6);
+            color: white;
+            border-bottom-right-radius: 6px;
+            border: 1px solid #60a5fa;
+        }
+
+        .received .message-content {
+            background: #1e2a3a;
+            border-bottom-left-radius: 6px;
+            border: 1px solid #3d506e;
+        }
+
+        .message-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin: 5px 8px 0;
+        }
+
+        .sent .message-meta {
+            justify-content: flex-end;
+        }
+
+        .message-time {
+            text-transform: uppercase;
+        }
+
+        .message-status i {
+            font-size: 0.6rem;
+            color: #60a5fa;
+        }
+
+        /* INPUT AREA */
+        .message-input-area {
+            padding: 1.5rem 2rem 2rem;
+            background: transparent;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 60px;
+            padding: 0.3rem 0.3rem 0.3rem 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(4px);
+            transition: 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 1rem 0;
+            font-size: 1rem;
+            color: white;
+            outline: none;
+        }
+
+        .input-wrapper input::placeholder {
+            color: #596f92;
+            font-weight: 400;
+        }
+
+        .send-btn {
+            background: #3b82f6;
+            border: none;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #60a5fa;
+        }
+
+        .send-btn:hover {
+            background: #2563eb;
+            transform: scale(0.96);
+            box-shadow: 0 10px 20px -8px #1e3a8a;
+        }
+
+        .typing-indicator {
+            color: #90b1dc;
+            font-size: 0.8rem;
+            padding: 0.5rem 2rem;
+            font-style: italic;
+        }
+
+        .divider {
+            color: rgba(148, 163, 184, 0.3);
+            font-size: 0.7rem;
+            text-align: center;
+            margin: 0.5rem 0;
+        }
+
+        /* mock nuove notifiche */
+        .new-message-hint {
+            align-self: center;
+            background: #263549;
+            color: #b9d5f0;
+            border-radius: 40px;
+            padding: 0.2rem 1.2rem;
+            font-size: 0.7rem;
+            border: 1px solid #4277a8;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-app">
+        <!-- SIDEBAR UTENTI ONLINE -->
+        <aside class="users-panel">
+            <div class="users-header">
+                <h2><i class="fas fa-users"></i> Persone</h2>
+                <div class="online-count"><span id="onlineCount">8</span> online</div>
+            </div>
+            <div class="users-list" id="usersListContainer">
+                <!-- verrà popolato via JS -->
+            </div>
+            <div style="padding: 1rem 1.5rem 2rem; border-top: 1px solid #1e2a3a;">
+                <div style="display:flex; align-items:center; gap:10px; color:#94a3b8;">
+                    <i class="fas fa-circle" style="color:#4ade80; font-size:0.5rem;"></i>
+                    <span style="font-size:0.8rem;">Simulazione real-time</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- SEZIONE CHAT PRINCIPALE -->
+        <main class="chat-main">
+            <div class="chat-header">
+                <i class="fas fa-hashtag" style="color:#38bdf8; font-size:1.6rem;"></i>
+                <span style="color:white; font-weight:600; font-size:1.3rem;">generale</span>
+                <span class="current-room"><i class="far fa-clock"></i> stanza pubblica</span>
+            </div>
+
+            <!-- MESSAGGI -->
+            <div class="messages-container" id="messageList">
+                <!-- I messaggi vengono iniettati qui -->
+            </div>
+
+            <!-- TYPING (mock) -->
+            <div class="typing-indicator" id="typingIndicator"></div>
+
+            <!-- INPUT INVIO MESSAGGIO -->
+            <div class="message-input-area">
+                <div class="input-wrapper">
+                    <input type="text" id="messageInput" placeholder="Scrivi un messaggio..." autocomplete="off">
+                    <button class="send-btn" id="sendMessageBtn"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        (function() {
+            // ---- STATO INIZIALE (mock utenti, messaggi) ----
+            const currentUser = { id: 'u1', name: 'Alice', avatar: 'A' };   // "noi"
+
+            // Lista utenti online (incluso noi)
+            let usersOnline = [
+                { id: 'u1', name: 'Alice', avatar: 'A', status: 'online', lastSeen: 'adesso', typing: false },
+                { id: 'u2', name: 'Marco', avatar: 'M', status: 'online', lastSeen: 'adesso', typing: false },
+                { id: 'u3', name: 'Giulia', avatar: 'G', status: 'online', lastSeen: '5 min', typing: false },
+                { id: 'u4', name: 'Lorenzo', avatar: 'L', status: 'idle', lastSeen: '20 min', typing: false },
+                { id: 'u5', name: 'Sofia', avatar: 'S', status: 'online', lastSeen: 'adesso', typing: false },
+                { id: 'u6', name: 'Davide', avatar: 'D', status: 'online', lastSeen: 'adesso', typing: false },
+                { id: 'u7', name: 'Elena', avatar: 'E', status: 'online', lastSeen: '2 min', typing: false },
+                { id: 'u8', name: 'Francesco', avatar: 'F', status: 'online', lastSeen: 'adesso', typing: false },
+            ];
+
+            // Messaggi iniziali
+            let messages = [
+                { id: 'm1', userId: 'u2', userName: 'Marco', text: 'Ciao a tutti! 👋', timestamp: Date.now() - 3600000 },
+                { id: 'm2', userId: 'u3', userName: 'Giulia', text: 'Qualcuno ha voglia di chattare?', timestamp: Date.now() - 1800000 },
+                { id: 'm3', userId: 'u1', userName: 'Alice', text: 'Presente! Avete visto il nuovo aggiornamento?', timestamp: Date.now() - 900000 },
+                { id: 'm4', userId: 'u5', userName: 'Sofia', text: 'Ancora non ho provato, ma sembra interessante', timestamp: Date.now() - 600000 },
+                { id: 'm5', userId: 'u2', userName: 'Marco', text: 'A me piace molto la UI, molto fluida', timestamp: Date.now() - 300000 },
+            ];
+
+            // variabili per simulazione real-time
+            let mockInterval = null;
+            let typingTimeout = null;
+            const onlineCountSpan = document.getElementById('onlineCount');
+            const usersListDiv = document.getElementById('usersListContainer');
+            const messagesDiv = document.getElementById('messageList');
+            const typingIndicator = document.getElementById('typingIndicator');
+            const messageInput = document.getElementById('messageInput');
+            const sendBtn = document.getElementById('sendMessageBtn');
+
+            // ----- FUNZIONI DI RENDERING -----
+            function renderUsers() {
+                let html = '';
+                usersOnline.forEach(user => {
+                    if (user.id === 'u1') return; // non mostrare noi stessi? oppure si può mostrare, ma spesso si omette.
+                    // decidiamo di mostrare tutti, ma con stile leggermente diverso
+                    const statusColor = user.status === 'online' ? '#4ade80' : (user.status === 'idle' ? '#facc15' : '#94a3b8');
+                    const typingText = user.typing ? '<span class="user-typing"> sta scrivendo...</span>' : '';
+                    html += `
+                        <div class="user-item">
+                            <div class="user-avatar" style="background: linear-gradient(145deg, #2563eb, #38bdf8);">
+                                ${user.avatar}
+                                <span class="user-status" style="background: ${statusColor};"></span>
+                            </div>
+                            <div class="user-info">
+                                <div class="user-name">
+                                    ${user.name}
+                                    <span class="user-last-seen">${user.lastSeen}</span>
+                                </div>
+                                ${typingText}
+                            </div>
+                        </div>
+                    `;
+                });
+                usersListDiv.innerHTML = html;
+                onlineCountSpan.innerText = usersOnline.filter(u => u.status === 'online').length;
+            }
+
+            function renderMessages() {
+                if (!messagesDiv) return;
+                let html = '';
+                messages.sort((a,b) => a.timestamp - b.timestamp).forEach(msg => {
+                    const isMine = msg.userId === currentUser.id;
+                    const timeStr = new Date(msg.timestamp).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+                    html += `
+                        <div class="message-bubble ${isMine ? 'sent' : 'received'}">
+                            <div class="message-content">${msg.text}</div>
+                            <div class="message-meta">
+                                <span class="message-time">${timeStr}</span>
+                                <span class="message-status">
+                                    ${isMine ? '<i class="fas fa-check-double"></i>' : `<i class="fas fa-user" style="opacity:0.6;"></i> ${msg.userName}`}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                });
+                messagesDiv.innerHTML = html;
+                messagesDiv.scrollTop = messagesDiv.scrollHeight; // auto scroll
+            }
+
+            function refreshUI() {
+                renderUsers();
+                renderMessages();
+            }
+
+            // ----- FUNZIONI DI GESTIONE MESSAGGI -----
+            function sendMessage(text) {
+                if (!text.trim()) return;
+                const newMsg = {
+                    id: 'm' + Date.now() + Math.random(),
+                    userId: currentUser.id,
+                    userName: currentUser.name,
+                    text: text,
+                    timestamp: Date.now(),
+                };
+                messages.push(newMsg);
+                renderMessages();
+
+                // Simula risposta real-time dopo qualche secondo (mock WebSocket)
+                simulateIncomingMessage();
+            }
+
+            // MOCK REAL-TIME: risposte automatiche / messaggi da altri utenti
+            function simulateIncomingMessage() {
+                // Evita troppe risposte se già in timeout
+                if (mockInterval) clearTimeout(mockInterval);
+                mockInterval = setTimeout(() => {
+                    // scegli un utente casuale tra quelli online (diverso da current)
+                    const otherUsers = usersOnline.filter(u => u.id !== 'u1' && u.status === 'online');
+                    if (otherUsers.length === 0) return;
+                    const randomUser = otherUsers[Math.floor(Math.random() * otherUsers.length)];
+                    const risposte = [
+                        "Interessante! 👍",
+                        "Non ci avevo pensato",
+                        "Davvero? 😮",
+                        "Anche io sono d'accordo",
+                        "Bella questa chat",
+                        "👋 ciao a tutti",
+                        "Quali novità?",
+                        "State usando da mobile?",
+                        "Fantastico questo mock"
+                    ];
+                    const randomText = risposte[Math.floor(Math.random() * risposte.length)];
+                    const mockMsg = {
+                        id: 'mock' + Date.now(),
+                        userId: randomUser.id,
+                        userName: randomUser.name,
+                        text: randomText,
+                        timestamp: Date.now(),
+                    };
+                    messages.push(mockMsg);
+                    renderMessages();
+
+                    // a volte mostra l'indicatore di typing prima della risposta (simulazione)
+                    if (Math.random() > 0.4) {
+                        simulateTyping(randomUser.id, true);
+                        setTimeout(() => simulateTyping(randomUser.id, false), 1800);
+                    }
+
+                    // programmati un'altra risposta dopo un po'
+                    mockInterval = setTimeout(() => simulateIncomingMessage(), 7000 + Math.random() * 8000);
+                }, 2500 + Math.random() * 4000); // attesa prima della risposta
+            }
+
+            // Gestione typing indicator
+            function simulateTyping(userId, isTyping) {
+                const user = usersOnline.find(u => u.id === userId);
+                if (user) {
+                    user.typing = isTyping;
+                    renderUsers();
+
+                    // mostra anche un messaggio globale "sta scrivendo..."
+                    if (isTyping) {
+                        typingIndicator.innerText = `✏️ ${user.name} sta scrivendo...`;
+                    } else {
+                        // controlla se ci sono altri che stanno scrivendo
+                        const anyoneTyping = usersOnline.some(u => u.typing && u.id !== 'u1');
+                        typingIndicator.innerText = anyoneTyping ? 'Qualcuno sta scrivendo...' : '';
+                    }
+                }
+            }
+
+            // Input typing locale: invia notifica "sta scrivendo" finta
+            function localUserStartedTyping() {
+                // in una app reale emetteremmo un evento, qui mock visivo per gli altri? non necessario.
+                // ma per rendere interattivo, facciamo finta che qualcuno inizi a scrivere di rimando
+                if (Math.random() > 0.7) {
+                    const randomIdx = Math.floor(Math.random() * usersOnline.length);
+                    const randomUsr = usersOnline[randomIdx];
+                    if (randomUsr && randomUsr.id !== 'u1') {
+                        simulateTyping(randomUsr.id, true);
+                        if (typingTimeout) clearTimeout(typingTimeout);
+                        typingTimeout = setTimeout(() => {
+                            simulateTyping(randomUsr.id, false);
+                        }, 3000);
+                    }
+                }
+            }
+
+            // ----- EVENTI -----
+            sendBtn.addEventListener('click', () => {
+                sendMessage(messageInput.value);
+                messageInput.value = '';
+            });
+
+            messageInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    sendMessage(messageInput.value);
+                    messageInput.value = '';
+                } else {
+                    localUserStartedTyping(); // simulazione
+                }
+            });
+
+            // Inizializza e avvia simulazione periodica messaggi in arrivo
+            refreshUI();
+
+            // aggiunge un messaggio di benvenuto automatico dopo 3 secondi (simula ingresso)
+            setTimeout(() => {
+                const welcomeMsg = {
+                    id: 'welcome' + Date.now(),
+                    userId: 'system',
+                    userName: 'System',
+                    text: '🎉 Benvenuto nella chat! I messaggi in arrivo sono simulati.',
+                    timestamp: Date.now(),
+                };
+                messages.push(welcomeMsg);
+                renderMessages();
+            }, 1000);
+
+            // Avvia ciclo di messaggi in arrivo
+            simulateIncomingMessage();
+
+            // per dare l'idea di real-time, modifica stato utenti random ogni tanto
+            setInterval(() => {
+                // cambia stato di un utente a caso
+                const randomIndex = 1 + Math.floor(Math.random() * (usersOnline.length-1));
+                if (usersOnline[randomIndex]) {
+                    const oldStatus = usersOnline[randomIndex].status;
+                    usersOnline[randomIndex].status = oldStatus === 'online' ? 'idle' : 'online';
+                    usersOnline[randomIndex].lastSeen = 'ora';
+                    renderUsers();
+                }
+            }, 12000);
+
+            // Simula cambi di "sta scrivendo" casuale anche senza messaggi
+            setInterval(() => {
+                if (Math.random() > 0.8) {
+                    const randomUser = usersOnline[Math.floor(Math.random() * usersOnline.length)];
+                    if (randomUser && randomUser.id !== 'u1') {
+                        simulateTyping(randomUser.id, true);
+                        setTimeout(() => simulateTyping(randomUser.id, false), 2500);
+                    }
+                }
+            }, 8000);
+
+        })();
+    </script>
+</body>
+</html>

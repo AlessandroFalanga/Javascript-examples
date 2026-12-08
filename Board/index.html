@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Canvas Drawing App · Strumenti e salvataggio</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            user-select: none; /* Evita selezioni accidentali durante il drag */
+        }
+
+        body {
+            background: #3a3f44;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            margin: 0;
+            padding: 12px;
+        }
+
+        .app-container {
+            background: #2d2f33;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.08);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 1000px;
+            width: fit-content;
+            margin: auto;
+        }
+
+        /* Toolbar principale */
+        .toolbar {
+            background: #1e1f22;
+            border-radius: 50px;
+            padding: 12px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            box-shadow: inset 0 2px 5px #0a0a0a, 0 6px 8px #00000030;
+            border: 1px solid #4a4d54;
+        }
+
+        /* Gruppi di strumenti */
+        .tool-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #2c2e33;
+            padding: 5px 12px;
+            border-radius: 40px;
+            border: 1px solid #4d5159;
+        }
+
+        .tool-btn {
+            background: transparent;
+            border: none;
+            color: #b9bbbe;
+            font-size: 1.5rem;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: 1px solid transparent;
+        }
+
+        .tool-btn.active {
+            background: #5b6b8f;
+            color: white;
+            box-shadow: 0 2px 6px #1e2b41;
+            border-color: #8a9fd1;
+            transform: scale(1.05);
+        }
+
+        .tool-btn:hover:not(.active) {
+            background: #3f424a;
+            color: #eaeef2;
+        }
+
+        /* Separatori visivi */
+        .separator {
+            width: 2px;
+            height: 32px;
+            background: #4b4e57;
+            border-radius: 2px;
+            margin: 0 6px;
+        }
+
+        /* Selettori colore e spessore */
+        .color-picker-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #2c2e33;
+            padding: 6px 16px;
+            border-radius: 40px;
+            border: 1px solid #4d5159;
+        }
+
+        .color-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #ddd;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        input[type="color"] {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #5f6775;
+            border-radius: 50%;
+            cursor: pointer;
+            background: transparent;
+            padding: 2px;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 50%;
+        }
+
+        .range-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #ddd;
+            font-size: 0.9rem;
+        }
+
+        input[type="range"] {
+            width: 110px;
+            height: 6px;
+            background: #3e424b;
+            border-radius: 10px;
+            -webkit-appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #c0cfec;
+            border-radius: 50%;
+            border: 2px solid #1e2b3c;
+            cursor: pointer;
+            box-shadow: 0 2px 6px black;
+        }
+
+        #brushSizeValue {
+            min-width: 28px;
+            text-align: center;
+            font-weight: 600;
+            color: #e5eaf0;
+        }
+
+        /* Pulsanti azioni */
+        .action-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            background: #353941;
+            border: 1px solid #5d636f;
+            color: #e8ecf2;
+            font-size: 1.2rem;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .action-btn:hover {
+            background: #4a505c;
+            border-color: #8f9bb3;
+        }
+
+        .action-btn.reset-btn {
+            background: #572e2e;
+            border-color: #a15959;
+            color: #ffcfcf;
+        }
+        .action-btn.reset-btn:hover {
+            background: #773b3b;
+        }
+
+        /* Canvas container */
+        .canvas-wrapper {
+            display: flex;
+            justify-content: center;
+            background: #222428;
+            border-radius: 28px;
+            padding: 20px;
+            border: 2px solid #4d515b;
+            box-shadow: inset 0 0 15px #0c0c0c;
+        }
+
+        canvas {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.7);
+            width: 100%;
+            height: auto;
+            max-width: 800px;
+            cursor: crosshair;
+            touch-action: none;  /* fondamentale per touch */
+            display: block;
+            border: 2px solid #686f7e;
+        }
+
+        /* Piccola label stato */
+        .status-bar {
+            color: #aaa;
+            font-size: 0.85rem;
+            padding-left: 16px;
+            letter-spacing: 0.3px;
+        }
+
+        @media (max-width: 700px) {
+            .toolbar { border-radius: 30px; gap: 10px; }
+            .tool-group { flex-wrap: wrap; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Toolbar principale -->
+        <div class="toolbar">
+            <!-- Strumenti: matita, pennello, gomma -->
+            <div class="tool-group">
+                <button class="tool-btn active" id="toolPencil" title="Matita (tratto fine)">✏️</button>
+                <button class="tool-btn" id="toolBrush" title="Pennello (morbido)">🖌️</button>
+                <button class="tool-btn" id="toolEraser" title="Gomma">🧽</button>
+            </div>
+
+            <div class="separator"></div>
+
+            <!-- Colore e spessore -->
+            <div class="color-picker-group">
+                <span class="color-label">
+                    <span>🎨</span>
+                    <input type="color" id="colorPicker" value="#1a2b3c">
+                </span>
+                <div class="range-group">
+                    <span>⚪</span>
+                    <input type="range" id="brushSize" min="2" max="50" value="8">
+                    <span id="brushSizeValue">8</span>
+                </div>
+            </div>
+
+            <div class="separator"></div>
+
+            <!-- Azioni canvas -->
+            <div class="action-group">
+                <button class="action-btn" id="clearCanvas">🗑️ Pulisci</button>
+                <button class="action-btn" id="saveCanvas">💾 Salva</button>
+            </div>
+        </div>
+
+        <!-- Area canvas -->
+        <div class="canvas-wrapper">
+            <canvas id="drawCanvas" width="800" height="500"></canvas>
+        </div>
+        <div class="status-bar">Disegna con mouse o tocco · cambio strumenti e colore</div>
+    </div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('drawCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // ---- Stato applicazione ----
+            let drawing = false;
+            let currentTool = 'pencil';   // pencil, brush, eraser
+            let currentColor = document.getElementById('colorPicker').value;
+            let brushSize = parseInt(document.getElementById('brushSize').value, 10);
+
+            // Per salvare coordinate precedenti (disegno fluido)
+            let lastX = 0, lastY = 0;
+
+            // ---- Inizializzazione canvas (sfondo bianco) ----
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // ---- Riferimenti DOM ----
+            const toolPencil = document.getElementById('toolPencil');
+            const toolBrush = document.getElementById('toolBrush');
+            const toolEraser = document.getElementById('toolEraser');
+            const colorPicker = document.getElementById('colorPicker');
+            const brushSizeInput = document.getElementById('brushSize');
+            const brushSizeSpan = document.getElementById('brushSizeValue');
+            const clearBtn = document.getElementById('clearCanvas');
+            const saveBtn = document.getElementById('saveCanvas');
+
+            // ---- Helper per rimuovere active da tutti i tool ----
+            function clearToolActive() {
+                toolPencil.classList.remove('active');
+                toolBrush.classList.remove('active');
+                toolEraser.classList.remove('active');
+            }
+
+            // ---- cambio strumento ----
+            toolPencil.addEventListener('click', () => {
+                currentTool = 'pencil';
+                clearToolActive();
+                toolPencil.classList.add('active');
+            });
+            toolBrush.addEventListener('click', () => {
+                currentTool = 'brush';
+                clearToolActive();
+                toolBrush.classList.add('active');
+            });
+            toolEraser.addEventListener('click', () => {
+                currentTool = 'eraser';
+                clearToolActive();
+                toolEraser.classList.add('active');
+            });
+
+            // ---- cambio colore ----
+            colorPicker.addEventListener('input', (e) => {
+                currentColor = e.target.value;
+            });
+
+            // ---- cambio spessore ----
+            brushSizeInput.addEventListener('input', (e) => {
+                brushSize = parseInt(e.target.value, 10);
+                brushSizeSpan.textContent = brushSize;
+            });
+
+            // ---- FUNZIONI DI DISEGNO ----
+            function startDrawing(e) {
+                e.preventDefault(); // utile per touch
+                drawing = true;
+                const pos = getCanvasCoordinates(e);
+                lastX = pos.x;
+                lastY = pos.y;
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                // Disegna un piccolo punto per il singolo tap (click senza movimento)
+                drawDot(lastX, lastY);
+            }
+
+            function draw(e) {
+                e.preventDefault();
+                if (!drawing) return;
+
+                const pos = getCanvasCoordinates(e);
+                const currentX = pos.x;
+                const currentY = pos.y;
+
+                // Imposta proprietà in base allo strumento
+                if (currentTool === 'eraser') {
+                    ctx.strokeStyle = '#FFFFFF';   // bianco (sfondo)
+                    ctx.globalCompositeOperation = 'source-over'; // normale copertura
+                } else {
+                    ctx.strokeStyle = currentColor;
+                    ctx.globalCompositeOperation = 'source-over';
+                }
+
+                // Impostazione spessore e tipo di tratto in base allo strumento
+                if (currentTool === 'brush') {
+                    // pennello: tratto semitrasparente e più morbido? Simula leggera trasparenza
+                    ctx.lineWidth = brushSize;
+                    ctx.globalAlpha = 0.7;    // effetto acquerello / pennello morbido
+                } else if (currentTool === 'pencil') {
+                    ctx.lineWidth = Math.max(2, brushSize * 0.7); // matita più sottile
+                    ctx.globalAlpha = 1.0;
+                } else if (currentTool === 'eraser') {
+                    ctx.lineWidth = brushSize * 1.2;  // gomma leggermente più grande
+                    ctx.globalAlpha = 1.0;
+                }
+
+                // Disegna linea
+                ctx.lineTo(currentX, currentY);
+                ctx.stroke();
+
+                // Per la prossima segmento, inizia da qui (senza creare un nuovo path)
+                ctx.beginPath();
+                ctx.moveTo(currentX, currentY);
+
+                // Aggiorna ultime coordinate
+                lastX = currentX;
+                lastY = currentY;
+            }
+
+            // funzione per disegnare un punto singolo (al click/tap senza movimento)
+            function drawDot(x, y) {
+                ctx.save();
+                if (currentTool === 'eraser') {
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.globalCompositeOperation = 'source-over';
+                } else {
+                    ctx.fillStyle = currentColor;
+                }
+                ctx.globalAlpha = (currentTool === 'brush') ? 0.7 : 1.0;
+                let radius = (currentTool === 'pencil') ? Math.max(1, brushSize * 0.35) : brushSize / 2;
+                if (currentTool === 'eraser') radius = brushSize * 0.6;
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function stopDrawing(e) {
+                e.preventDefault();
+                drawing = false;
+                ctx.closePath();
+                // ripristina globalAlpha e composite per i prossimi disegni
+                ctx.globalAlpha = 1.0;
+                ctx.globalCompositeOperation = 'source-over';
+            }
+
+            // ---- Convertire coordinate evento rispetto al canvas ----
+            function getCanvasCoordinates(e) {
+                let clientX, clientY;
+                const rect = canvas.getBoundingClientRect();
+
+                if (e.touches) {
+                    // evento touch
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                } else {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                }
+
+                // coordinate canvas rispetto al viewport
+                const scaleX = canvas.width / rect.width;   // rapporto canvas / dimensione visualizzata
+                const scaleY = canvas.height / rect.height;
+
+                const canvasX = (clientX - rect.left) * scaleX;
+                const canvasY = (clientY - rect.top) * scaleY;
+
+                // clamp all'interno del canvas per sicurezza
+                return {
+                    x: Math.min(canvas.width - 1, Math.max(0, canvasX)),
+                    y: Math.min(canvas.height - 1, Math.max(0, canvasY))
+                };
+            }
+
+            // ---- Eventi mouse ----
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseleave', stopDrawing);
+
+            // ---- Eventi touch ----
+            canvas.addEventListener('touchstart', startDrawing, { passive: false });
+            canvas.addEventListener('touchmove', draw, { passive: false });
+            canvas.addEventListener('touchend', stopDrawing);
+            canvas.addEventListener('touchcancel', stopDrawing);
+
+            // ---- Pulisci canvas ----
+            clearBtn.addEventListener('click', () => {
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            });
+
+            // ---- Salva canvas (download) ----
+            saveBtn.addEventListener('click', () => {
+                const link = document.createElement('a');
+                link.download = 'mio_disegno.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+
+            // ---- Piccola utility: evitare il menu contestuale sul canvas ----
+            canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+            // ---- Inizializza spessore display ----
+            brushSizeSpan.textContent = brushSize;
+
+            // ---- (opzionale) caricamento iniziale assicura sfondo bianco già fatto ----
+        })();
+    </script>
+</body>
+</html>
